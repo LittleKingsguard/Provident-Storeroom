@@ -308,7 +308,8 @@ carrying it, **and `scripts/publish.sh --verify 2.0.0` passing every one of its 
 
 **THE CLASS IS CLAIMED AND THE VERSION IS `2.1.0`** — `D-206`, the architect's *"Proceed with FR-1 proposed changes as 2.1.0 version"*, answering the downstream
 handoff `strata/records/fr1-wasm-bindings-handoff-2026-11-29.md`. **The WASM arm's entry gains the bindings step `initSync(input)`; `storeCreate(bindings, cfg)`
-is byte-unmoved; and the raw `initSync` output is refused at construction by name.** **THE NODE PACKAGE'S PUBLIC SURFACE DOES NOT MOVE.**
+is byte-unmoved; and the raw `initSync` output is refused at construction by name.** **THE NODE PACKAGE'S PUBLIC SURFACE DOES NOT MOVE.** **The landing is
+commit `98802a2`, pushed to `origin/main`; the preflight below was taken on that clean, pushed tree.**
 
 | the leg | the reading |
 |---|---|
@@ -324,7 +325,7 @@ is byte-unmoved; and the raw `initSync` output is refused at construction by nam
 | **the installed battery** (packed, clean install) | **`EXIT 0`** — `14 PASS` · `1 LAYER-LIMIT` · `0 FAIL`; `provident-storeroom-2.1.0.tgz` |
 | **`publish.sh --figures`** | **`ok`** — three shipped documents, three version lines, all `2.1.0` |
 | **`publish.sh --cut-claims`** | **`ok`** — accepted 84, **refused 0**, **stale 0** |
-| **`publish.sh --check`** | **every non-worktree leg green; after this landing's commit the one refusal is `HEAD differs from origin/main` — the commit is local, and the push is the remaining act before the architect's tag** |
+| **`publish.sh --check`** | **`EXIT 0`** — every leg green; the only output beyond the pass is the expected *"tag(s) above do not match the manifest version `2.1.0`"* warning, because `v2.1.0` is the architect's tag and is not cut |
 
 **WHAT SHIPS, AT ITS OWN README.** **Seven artefacts** — the main package, its five native platform packages, and the WebAssembly package — **with the `wasm` job
 beside the matrix and `main` needing `[platform, wasm]`**, so the main package is published last. **`RELEASE-NOTES.md` §2.1.0** declares the class, the finding, the
