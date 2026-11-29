@@ -30,7 +30,7 @@ preflight REFUSES when these two lines do not read what it computed** (`scripts/
 one check, read-only). **THE TWO LINES ARE THIS GUIDE'S OPERATIVE FIGURES; every dated paragraph below is the
 reading of its own date and is read through them.**
 
-PUBLISH-GUIDE-VERSION-LINE: THE VERSION THIS GUIDE DESCRIBES IS `2.0.1`.
+PUBLISH-GUIDE-VERSION-LINE: THE VERSION THIS GUIDE DESCRIBES IS `2.1.0`.
 PUBLISH-GUIDE-CUT-STATE: NOT STATED -- this document describes the behaviour at the version line above, and the cut-state is the release's to state, not a shipped document's (`D-57`).
 
 **⟶ AND THE CUT-STATE SENTENCE ABOVE IS WITHDRAWN, 2026-10-28 — THE CUT-STATE IS NOT A DOCUMENT'S TO STATE.** `RCA-8(g)` ANNOTATE-BESIDE, and the architect's ruling verbatim (`strata/decisions.md` · `D-57`): *"Drop the cut-state."* **The two marked lines above stand BYTE-FOR-BYTE as the reading of their own date and are read THROUGH this clause — not one byte of either is deleted — and the sentence this clause withdraws is the SECOND of them, the one that claims to say whether the release this guide travels in is cut.** **THE REASON IS MEASURED, THREE TIMES OVER, AND IT IS STRUCTURAL RATHER THAN A MISTAKE: A SHIPPED DOCUMENT IS SEALED BEFORE THE TAG THAT MAKES ITS CUT-STATE TRUE**, so every release packed before its tag ships a document denying itself, and a guard running in that release's own preflight can only ever confirm *"not cut"* — `1.2.0` shipped *"NOT CUT"*, `1.3.0` shipped *"`v1.3.0` DOES NOT EXIST"*, and the change list's head was stale within minutes of the tag that falsified it. **SO THE CUT-STATE SENTENCE IS DROPPED AS A CLAIM AND THE VERSION LINE STAYS**, because the version line is the ONE figure a tarball can be right about: the manifest knows it and travels beside it. **`scripts/publish.sh --figures` GENERATES AND ASSERTS THE VERSION LINE AND NOTHING ELSE** — the cut-state generation and its assertion are removed in the same act, so a tag set that moves can no longer redden this guide — **and the same one line is asserted in THREE shipped documents: this guide, `README.md` beside it, and the change list** (`DEF-AC`'s remaining demand, *"guard the release notes too"* and *"`README.md` still declares no version at all"*). **THE TAG SET IS NOT DELETED AND NOT DENIED: it is a RECORD OF RELEASES held in the change list, PAST TENSE — a list of what has been cut — and never a claim about the current one.** **AND WHAT THIS CLAUSE DOES NOT SAY, SAID PLAINLY BECAUSE A READER WILL LOOK FOR IT: it does not say whether the version this guide prints is cut.** That is not a document's to state; the record of what has been cut is in `RELEASE-NOTES.md`, and the registry is the registry.
@@ -160,8 +160,9 @@ own readme enumerates them one by one and describes no other realm as supported.
 **`@auspicion/provident-storeroom-js-wasm` is this same store on a WebAssembly host**, and it differs from the
 package this guide documents in three ways a consumer meets at once:
 
-* **THE BINDINGS ARE HANDED IN, NOT LOOKED FOR.** `storeCreate(bindings, cfg)` takes the module as its first
-  position — the package instantiates nothing, loads no addon and reaches no filesystem.
+* **THE BINDINGS ARE HANDED IN, NOT LOOKED FOR.** The arm's own `initSync(bytesOrModule)` performs the synchronous
+  initialization of the module **the host supplies** and answers the glue namespace; `storeCreate(bindings, cfg)`
+  takes that namespace as its first position. The package fetches nothing, loads no addon and reaches no filesystem.
 * **THERE IS NO `filePath`.** The key is not in domain on that arm, a construction that carries it is refused at the
   `cfg` gate, and the **`file` tier means *durable with no path***: the store keeps its durability against a
   caller's function (`saveCall`), and a save it cannot confirm is a save it does not claim.
@@ -2580,12 +2581,17 @@ same code, **and what differs is how the bindings arrive and what the `file` tie
 ### §13.1 What it is, and how you construct one
 
 **THE BINDINGS ARE HANDED IN AND NEVER LOOKED FOR.** The Node build resolves a `.node` artefact down three rungs
-(§2.3); **this one instantiates nothing, loads no addon and reaches no filesystem**, so the HOST instantiates the module
-and hands it in. **THE FACTORY TAKES TWO POSITIONS — `storeCreate(bindings, cfg)` — and the first is the module:**
+(§2.3); **this one loads no addon and reaches no filesystem, and it exposes its own bindings step so you never name the
+glue file**: **the HOST supplies the package's own `storeroom_js_binding_bg.wasm` bytes or a compiled
+`WebAssembly.Module`, the arm's own `initSync` performs the synchronous initialization, and `storeCreate` takes the
+namespace it answers at its first position.** **THE FACTORY TAKES TWO POSITIONS — `storeCreate(bindings, cfg)`:**
 
 ```js
-// the HOST instantiates: read or fetch the package's own `storeroom_js_binding_bg.wasm`, hand it to the glue's
-// own `initSync`, and pass the initialised module namespace to the factory as position one.
+import { initSync, storeCreate } from '@auspicion/provident-storeroom-js-wasm';
+
+// the HOST supplies the bytes or the compiled module; the package's own initSync initializes it and answers the
+// bindings — the glue namespace, not the raw wasm exports.
+const bindings = initSync(bytesOrModule);
 const store = storeCreate(bindings, {
   journalLength: 256,   // REQUIRED, as on the Node build
   listeners: [],        // REQUIRED, even when empty
@@ -2594,11 +2600,14 @@ const store = storeCreate(bindings, {
 });
 ```
 
-**A FIRST POSITION THAT IS NOT THE MODULE IS REFUSED BEFORE ANY BYTE OF YOUR `cfg` IS READ** — `null`, `undefined`, a
-primitive, a function, and an object carrying no callable `storeCreate` — **in the package's own class form: a
-`TypeError` whose `status` member is ABSENT**, because **no store exists at that instant — no instance, no verb, no op**
-(`D-157` item 3; `bindings/js/src/entry/addon-slot.mjs`'s `installAddon`). **The slot is left empty by the refusal**, so
-every later call answers the same form rather than a half-installed table.
+**A FIRST POSITION THAT IS NOT THE BINDINGS IS REFUSED BEFORE ANY BYTE OF YOUR `cfg` IS READ** — `null`, `undefined`, a
+primitive, a function, an object carrying no callable `storeCreate` and no callable `initSync`, **and the raw `initSync` output the
+glue returns** — **in the package's own class form: a `TypeError` whose `status` member is ABSENT**, because **no store
+exists at that instant — no instance, no verb, no op** (`D-157` item 3; `bindings/js/src/entry/addon-slot.mjs`'s
+`installAddon`). **THE RAW `initSync` OUTPUT IS NOT THE BINDINGS**: it is the wasm exports object, its verbs answer raw
+triples, and a construction handed it is refused **at construction and by name**, not at the first verb (`D-206`).
+**The slot is left empty by the refusal**, so every later call answers the same form rather than a half-installed
+table.
 
 **`saveCall` AND `initialImage` ARE `cfg` KEYS ON BOTH ARMS** — they joined the four the construction already carried
 (`D-131`; `D-137`) — **and on this arm they are the whole of durability.** **THE ENTRY'S OWN LOAD-TIME GRAPH STAYS

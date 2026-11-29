@@ -16,7 +16,7 @@ claims to be installable.**
 
 **⟶ AND THE CUT-STATE IS DROPPED FROM THIS FILE, 2026-10-28 — `D-57`, THE ARCHITECT VERBATIM: *"Drop the cut-state."*** `RCA-8(g)` ANNOTATE-BESIDE: **the title line and every dated paragraph of this file stand BYTE-FOR-BYTE as the reading of their own date, THIS clause is the one that reads them, and not one byte is deleted.** **THE REASON IS STRUCTURAL AND IT WAS MEASURED THREE TIMES: A SHIPPED DOCUMENT IS SEALED BEFORE THE TAG THAT MAKES ITS CUT-STATE TRUE**, so every release packed before its tag ships a document denying itself, and a guard running in that release's own preflight can only ever confirm *"not cut"* — `1.2.0` shipped *"NOT CUT"*, `1.3.0` shipped *"`v1.3.0` DOES NOT EXIST"*, and this file's own head was stale within minutes of the tag that falsified it. **SO EVERY SENTENCE BELOW THAT CLAIMS WHETHER SOME VERSION IS OR IS NOT CUT — *"PREPARED — NOT CUT"*, *"no `v1.3.0`"*, *"nothing in this section is cut"*, *"the release is not cut"*, *"what is installed today is still `1.1.0`"*, and each reading printed beside them — IS READ THROUGH THIS CLAUSE: the cut-state is not a document's to state.** **WHAT SURVIVES IS THE ONE FIGURE A SHIPPED DOCUMENT CAN BE RIGHT ABOUT, AND IT IS GENERATED FROM THE MANIFEST AND ASSERTED BY THE PREFLIGHT:**
 
-PUBLISH-NOTES-VERSION-LINE: THE VERSION THIS CHANGE LIST DESCRIBES IS `2.0.1`.
+PUBLISH-NOTES-VERSION-LINE: THE VERSION THIS CHANGE LIST DESCRIBES IS `2.1.0`.
 
 **AND THE TAG SET SURVIVES AS A RECORD OF RELEASES — PAST TENSE, A LIST OF WHAT HAS BEEN CUT, NEVER A CLAIM ABOUT THE CURRENT ONE** (the record stands in `§1.4.0` below — the section this file's head called `§main` until it was re-cut to name the version it prepares, 2026-10-28 — beside the section for the tree this file describes). (`D-57`; `DEF-AC` (b) — `scripts/publish.sh --figures` generates that line from `bindings/js/package.json`'s `version` and refuses on any disagreement, in this file, in `bindings/js/README.md` and in the shipped guide: three documents, three version lines, one generator, one assertion.)
 
@@ -52,6 +52,65 @@ RELEASE-NOTES.md`.**
 `version`, its FIVE exact `optionalDependencies` pins, and the FIVE `platforms/*/package.json` versions. **The
 artefact is stamped from the manifest by `bindings/js/build.rs`, so `version()` answers `1.1.0`** and that is
 the value to assert against, not the crate's own `Cargo.toml` version.
+
+---
+
+## §2.1.0 · a MINOR — the WebAssembly arm's bindings step: `initSync(input)` answers the glue namespace through the package name, the raw `InitOutput` is refused at construction, and the Node arm moves no byte
+
+**THE VERSION IS `2.1.0` AND ITS CLASS IS A MINOR — `D-206`, THE ARCHITECT'S *"Proceed with FR-1 proposed changes as
+2.1.0 version"*.** **THE ARTEFACT THAT MOVES IS `@auspicion/provident-storeroom-js-wasm`, THE SIXTH PACKAGE, BESIDE THE
+MAIN PACKAGE AND ITS FIVE NATIVE SIBLINGS, WHICH MOVE TO THE SAME VERSION AND CHANGE NO BYTE OF THEIR RUNTIME.**
+
+**THE FINDING IS `FR-1`, THE DOWNSTREAM HANDOFF OF 2026-11-29.** The wasm arm's factory is
+`storeCreate(bindings, cfg)`, and its first position is the **glue module's namespace** — the object carrying the
+value-taking wrappers `read`, `write`, `listen`, and the rest. The package published no function that produced that
+object: the glue was in `files` but not in `exports`, `initSync` was not a package export, and the only route was a
+filesystem path into `node_modules/.../storeroom_js_binding.js`. **AND THE TRAP WAS WORSE THAN THE MISSING DOOR**: the
+glue's own `initSync` returns the **raw wasm exports**, which also carry a callable `storeCreate`, so the old
+`isBindings` test admitted it; the store then answered raw `[valueRef, errorRef, errorFlag]` triples from `read` and
+threw at `answer.watched` from `write`.
+
+**WHAT A CONSUMER ON `2.0.1` MEETS, AND WHAT THIS RELEASE CHANGES:**
+
+1. **THE ARM'S ENTRY NOW EXPOSES THE BINDINGS STEP.** `initSync(input)` takes the host's bytes, a compiled
+   `WebAssembly.Module`, or the glue's own `{ module }` carrier; it performs the synchronous initialization and answers
+   **the glue module's namespace**, ready for `storeCreate`. The host still supplies the module; the package still fetches
+   nothing and reaches no filesystem. **IT IS A WRAPPER AND NOT A RE-EXPORT**: wasm-bindgen's `initSync` returns the raw
+   exports, so re-exporting it would hand back exactly the object this release refuses.
+2. **THE FACTORY DOES NOT MOVE.** `storeCreate(bindings, cfg)` keeps its two positions and every existing consumer that
+   already passes the glue namespace observes the same store, the same fifteen members and the same refusals. The change
+   is additive.
+3. **THE RAW `InitOutput` IS REFUSED AT CONSTRUCTION.** `isBindings` now requires **both** own callables — `storeCreate`
+   and `initSync` — and the raw exports object, which carries the first and not the second, is caught by its own branch.
+   The refusal is `PAR-JS-12`'s one `TypeError` with **no `status` member** (`D-157` item 3), and its message names the
+   raw `initSync` output instead of letting the `structuredClone` probe call it *"a Proxy"*.
+4. **THE ARM'S DECLARATION GAINS THE THIRD REALM REGION.** `bindings/js/index.d.ts` brackets the bindings step beside
+   the `filePath` and `factory` regions; the WASM arm's emission reads `export function initSync(input: unknown): unknown;`
+   and the Node arm keeps the source's own comment and **declares no such function**. **The return is `unknown` for the
+   same reason the factory's first position is**: the package knows it answers the glue namespace, but that namespace's
+   shape is the glue's, and the runtime validates what arrives.
+5. **THE GUIDE TEACHES THE ROUTE.** `docs/guides/package-use.md` §13.1 and its second-realm bullet now show
+   `import { initSync, storeCreate } from '@auspicion/provident-storeroom-js-wasm'`, the host supplying the bytes/module,
+   and `storeCreate(bindings, cfg)`; the sentence that told a consumer to reach *"the glue's own `initSync`"* is gone,
+   because that was the unimplementable step.
+6. **THE CELLS.** `CW-11` drives the package-name route and the raw-output refusal; `CW-4` now proves the glue is in the
+   entry's transitive set while no `node:` specifier or top-level `await` joins it; `CW-6` keeps the arm's nineteen glue
+   entries; `CW-10` compiles `initSync(input)` and `storeCreate(bindings, cfg)` against the staged arm, with
+   `storeCreate(cfg)` and `filePath: 'x'` still refused; and `realm-declaration.test.mjs` walks the third region.
+
+**WHAT DOES NOT MOVE, NAMED ONE BY ONE:** **the store, in every arm and every entry** — the fifteen instance members,
+the nineteen wasm entries, the save channel, the crossing and every status and message · **the Node package's public
+surface** — one `storeCreate`, one `exports` arm, one declaration · **the arm's `storeCreate(bindings, cfg)`** and every
+consumer already passing the glue namespace · **the glue's own module shape** — the wrapper namespace is still what the
+factory takes, and the raw exports are still what the glue's `initSync` returns · and **the closed status set**, because
+the raw-output refusal is a call-shape `TypeError` and mints no member.
+
+**THE VERSION: `2.1.0` AT FIFTEEN SITES, MOVING TOGETHER** — the main manifest's `version`, its five exact
+`optionalDependencies` pins, the six `platforms/*/package.json` versions (the five native siblings and the WebAssembly
+package), and the three generated version lines (`bindings/js/README.md`, `bindings/js/README.guide.md` and this change
+list's landed copy). **The artefact is stamped from the manifest by `bindings/js/build.rs`, so `version()` answers
+`2.1.0`**, and that is the value to assert against. **AND THIS RELEASE DESCRIBES `2.1.0` AND CLAIMS NO TAG**: the
+cut-state is not a document's to state (`D-57`).
 
 ---
 

@@ -141,14 +141,16 @@ export function installAddonPath(path) {
 
 /// **THE ONE SETTER FOR THE MODULE, CALLED ONCE BY THE INJECTED ARM'S ENTRY** (`storeCreate(bindings, cfg)`).
 ///
-/// **THE DOMAIN IS AN OBJECT CARRYING A CALLABLE OWN `storeCreate`, AND EVERYTHING ELSE IS REFUSED IN THE DECLARED
-/// FORM** — `null`, `undefined`, a primitive, a function, and an object that carries no such member. The class test
-/// is an OWN DATA read (`getOwnPropertyDescriptor`), so a caller's own accessor is never invoked and no trap runs on
-/// this path (`A76`; `DD-34`'s discipline one layer over). **THE REFUSAL IS THE SAME ONE `withAddon()` ANSWERS WITH
-/// AN EMPTY SLOT** — `FilePathUnreachable` in the four-member form, the subject the arm declares — because *"the
-/// factory was handed nothing, or something that is not the bindings"* is the state `design.md` §8 names and no
-/// ruling gives it a member of its own; **the slot is left EMPTY by the refusal**, so every later call answers the
-/// same form rather than a half-installed table.
+/// **THE DOMAIN IS THE GLUE MODULE'S NAMESPACE, AND IT IS TESTED BY TWO OWN CALLABLES — `storeCreate` AND, FROM
+/// `D-206` / FR-1 / 2.1.0, `initSync` — AND EVERYTHING ELSE IS REFUSED IN THE DECLARED FORM** — `null`,
+/// `undefined`, a primitive, a function, an object that carries neither member, and **the raw `InitOutput` the
+/// glue's own `initSync` answers**, which carries `storeCreate` but no `initSync` and is named by its own branch
+/// below. The class test is an OWN DATA read (`getOwnPropertyDescriptor`), so a caller's own accessor is never
+/// invoked and no trap runs on this path (`A76`; `DD-34`'s discipline one layer over). **THE REFUSAL IS THE SAME
+/// CLASS FORM `withAddon()` ANSWERS WITH AN EMPTY INJECTED SLOT** — `PAR-JS-12`'s one `TypeError`, its `status`
+/// member ABSENT — because *"the factory was handed nothing, or something that is not the bindings"* is the state
+/// `design.md` §8 names and no ruling gives it a member of its own (`D-157` item 3); **the slot is left EMPTY by the
+/// refusal**, so every later call answers the same form rather than a half-installed table.
 ///
 /// **A REPEATED INSTALL OF THE SAME MODULE REBUILDS NOTHING**: the table is built once per module object, so the
 /// answer a part takes at `entryOf()` is stable for the life of the construction. (A host that hands a SECOND
@@ -172,8 +174,23 @@ export function installAddon(module) {
     // read with `D-154`'s second realm and `D-155` item 3's injected instance (the factory's first position is the
     // architect's own spelling, so its misuse is the host's and not a store state).
     //
+    // **⟶ AND THE RAW `InitOutput` IS REFUSED BY ITS OWN NAME FROM 2026-11-29 — `D-206` / FR-1 / 2.1.0.** **IT IS THE
+    // OBJECT THE GLUE'S OWN `initSync` ANSWERS** — the raw wasm exports, carrying `storeCreate`, `read`, `write` and a
+    // `memory` — **and it is NOT the glue module's namespace**, whose wrapper functions take values off the externref
+    // table. **THE BRANCH STANDS BEFORE `classSpelling` ON PURPOSE**: on this arm `classSpelling` uses the
+    // `structuredClone` probe, and the raw exports object carries functions, so the probe throws and the class would be
+    // misreported as *"a Proxy"* — a message that names neither the object nor the mistake. **THE FORM IS STILL
+    // `PAR-JS-12`'S `TypeError` WITH NO `status`** (`D-157` item 3): no store exists, no verb is reached, and no member
+    // of the closed set names this state.
+    //
     // **AND THE SLOT IS STILL LEFT EMPTY BY THE REFUSAL**, so every later call answers the same class form rather than a
     // half-installed table.
+    if (isRawInitOutput(module)) {
+      throw new TypeError(
+        "storeCreate: the injected bindings are the raw WebAssembly exports object returned by the glue's initSync, "
+        + "not the glue module's namespace; pass the result of this package's initSync",
+      );
+    }
     throw new TypeError(
       `storeCreate: the injected bindings are ${classSpelling(module)}, and the first position is the WebAssembly module's own namespace object`,
     );
@@ -392,10 +409,29 @@ function defineEntry(table, name, entry) {
   Object.defineProperty(table, name, { value: entry, writable: true, enumerable: true, configurable: true });
 }
 
-/// **WHETHER A HANDED VALUE IS THE BINDINGS** — an object carrying a callable OWN data `storeCreate`, read by
-/// descriptor so no caller's accessor runs and no trap is invoked (`A76`'s class-first discipline, one layer over).
+/// **WHETHER A HANDED VALUE IS THE BINDINGS** — the glue module's namespace, read by descriptor so no caller's
+/// accessor runs and no trap is invoked (`A76`'s class-first discipline, one layer over). **TWO OWN CALLABLES FROM
+/// `D-206` / FR-1 / 2.1.0: `storeCreate` AND `initSync`** — the first is the construction the dispatch table forwards,
+/// the second is the module-only member that tells the namespace from the raw `InitOutput`, which carries the first
+/// and not the second.
 function isBindings(module) {
-  return module !== null && typeof module === 'object' && typeof ownMember(module, 'storeCreate') === 'function';
+  return module !== null && typeof module === 'object'
+    && typeof ownMember(module, 'storeCreate') === 'function'
+    && typeof ownMember(module, 'initSync') === 'function';
+}
+
+/// **WHETHER A HANDED VALUE IS THE RAW `InitOutput`** — the object wasm-bindgen's own `initSync` returns: **the raw
+/// wasm exports**, which carry the `storeCreate` entry and a `memory` and **no `initSync`**. **IT IS NOT THE GLUE
+/// MODULE'S NAMESPACE** — that one is the module's exports, carries `initSync`, and carries no `memory` — so this
+/// predicate is the one test that tells the trap from the bindings before any verb is reached (`D-206` / FR-1 / 2.1.0).
+/// **IT READS BOTH MEMBERS BY DESCRIPTOR** (no accessor, no trap) and never coerces the value.
+function isRawInitOutput(module) {
+  if (module === null || typeof module !== 'object') return false;
+  if (typeof ownMember(module, 'initSync') === 'function') return false;
+  const memory = ownMember(module, 'memory');
+  return typeof WebAssembly === 'object' && WebAssembly !== null
+    && typeof WebAssembly.Memory === 'function'
+    && memory instanceof WebAssembly.Memory;
 }
 
 // ---------------------------------------------------------------------------------------------

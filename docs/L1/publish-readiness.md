@@ -301,3 +301,41 @@ code and no declaration, and its one touched code file's CODE BYTES are proven i
 **⟶ AND THE TAG IS CUT AND THE RELEASE IS PUBLISHED, 2026-11-17 — the architect, verbatim: *"Now published"* (`D-202`).** `v2.0.0` → `861b877`, the seven artefacts
 carrying it, **and `scripts/publish.sh --verify 2.0.0` passing every one of its limbs for the first time** — because every limb of that mode needs a released version.
 **THE ONE ACT THIS LEDGER SAID WAS LEFT IS DONE**, and what it leaves behind is the next cycle's: **a version must be bumped before another tag.**
+
+---
+
+## §13 · The ledger as it stands, `2026-11-29` — `2.1.0` is prepared, and the tag is the architect's
+
+**THE CLASS IS CLAIMED AND THE VERSION IS `2.1.0`** — `D-206`, the architect's *"Proceed with FR-1 proposed changes as 2.1.0 version"*, answering the downstream
+handoff `strata/records/fr1-wasm-bindings-handoff-2026-11-29.md`. **The WASM arm's entry gains the bindings step `initSync(input)`; `storeCreate(bindings, cfg)`
+is byte-unmoved; and the raw `initSync` output is refused at construction by name.** **THE NODE PACKAGE'S PUBLIC SURFACE DOES NOT MOVE.**
+
+| the leg | the reading |
+|---|---|
+| `npm test` | **`1402` / `1402` / `0`**, **`0` skipped** |
+| `npm run typecheck` | **`0`** |
+| `cargo test` | **`690` passed / `0` failed**, twenty-three `test result: ok` lines |
+| `cargo check --target wasm32-unknown-unknown` | **`0 errors`** |
+| `npm run build` | **`0`**; the Node artefact re-stamped **`2.1.0`** |
+| `node scripts/build-wasm-package.mjs` | **`exit 0`**; `@auspicion/provident-storeroom-js-wasm @ 2.1.0` staged |
+| **the WASM arm's cells** | **`10` / `10`**, including `CW-11` and the real build |
+| `realm-declaration` | **`3` / `3`**, the third region walked |
+| **`npm run greens`** | **`CHAIN COMPLETE — 11 discovered runner(s), every one exit 0`** (live `103` / `103`) |
+| **the installed battery** (packed, clean install) | **`EXIT 0`** — `14 PASS` · `1 LAYER-LIMIT` · `0 FAIL`; `provident-storeroom-2.1.0.tgz` |
+| **`publish.sh --figures`** | **`ok`** — three shipped documents, three version lines, all `2.1.0` |
+| **`publish.sh --cut-claims`** | **`ok`** — accepted 84, **refused 0**, **stale 0** |
+| **`publish.sh --check`** | **every non-worktree leg green; after this landing's commit the one refusal is `HEAD differs from origin/main` — the commit is local, and the push is the remaining act before the architect's tag** |
+
+**WHAT SHIPS, AT ITS OWN README.** **Seven artefacts** — the main package, its five native platform packages, and the WebAssembly package — **with the `wasm` job
+beside the matrix and `main` needing `[platform, wasm]`**, so the main package is published last. **`RELEASE-NOTES.md` §2.1.0** declares the class, the finding, the
+six consumer-visible moves and the fifteen version sites; **the guide's §13.1 teaches `import { initSync, storeCreate }`**; and **both landings are byte-identical to
+their authored homes**.
+
+**WHAT DOES NOT MOVE**: the store's fifteen members · the arm's nineteen glue entries · every status and message · the closed fail set · the Node package's one
+`storeCreate`, one `exports` arm and one declaration · the arm's `storeCreate(bindings, cfg)` · and every consumer already passing the glue namespace.
+
+**THE RESIDUALS §3 NAMED STAND UNCHANGED** — the `STORE_RETIREMENT` finalizer's arm work, the `structuredClone` probe's measured cost, `O-3`/`SS-9`/`O-8` moot on
+the WASM arm and owed on Node, and the two test files that reach `withAddon` through `artefact.mjs`'s re-export.
+
+**THE ONE ACT LEFT IS THE ARCHITECT'S TAG.** `scripts/publish.sh --tag 2.1.0 --yes` prints the three tag lines and runs none of them (`release.md §4.1`); **no tag is
+cut, no artefact is published, packed, installed or attested by this pass**, and the cut-state is not a document's to state (`D-57`).

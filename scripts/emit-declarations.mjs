@@ -23,11 +23,13 @@
 //  **NEITHER OUTPUT IS HAND-EDITED AND NEITHER IS A SECOND SOURCE.** Both are artefacts of this run:
 //  delete them and the run reproduces them. A second run over the same inputs writes the same bytes.
 //
-//  THE REGIONS — TWO FROM 2026-11-20, ONE BEFORE IT — AND WHY THEY ARE COMMENT LINES AT THEIR OWN DEPTH
+//  THE REGIONS — THREE FROM 2026-11-29, ONE ADDED THERE BESIDE THE TWO BEFORE IT — AND WHY THEY ARE COMMENT LINES AT THEIR OWN DEPTH
 //  ------------------------------------------------------------------------------------------------------
 //  **ONE REGION STOOD HERE UNTIL `D-203`, WHOSE FINDING WAS THAT THE ARM'S SHIPPED DECLARATION SPELLED THE
 //  FACTORY WITH ONE POSITION WHERE THE RUNTIME AND THE GUIDE REQUIRE TWO** — so the set now carries that
-//  member's region and the factory's:
+//  member's region and the factory's. **AND `D-206` / FR-1 / 2.1.0 ADDS THE BINDINGS STEP'S**: the WASM arm's
+//  entry gains `initSync(input)`, the Node arm declares no such function, and the source's body is the comment
+//  the arm's emission replaces:
 //
 //      // ⟦realm:filePath:begin⟧
 //        readonly filePath?: string;
@@ -37,7 +39,11 @@
 //      export function storeCreate(cfg: StoreConfig): StoreInstance;
 //      // ⟦realm:factory:end⟧
 //
-//  (both markers of both regions indented two spaces, i.e. at the depth the file's markers keep). **THE FORM
+//      // ⟦realm:bindings:begin⟧
+//      // THE NODE ARM HAS NO BINDINGS STEP: ...
+//      // ⟦realm:bindings:end⟧
+//
+//  (both markers of every region indented two spaces, i.e. at the depth the file's markers keep). **THE FORM
 //  IS CHOSEN SO THAT NOTHING THAT READS THE DECLARATION CAN SEE IT**: the member read a battery file performs
 //  on `export interface … { … }` blocks matches only a line that begins with exactly two spaces and then an
 //  optional `readonly`, an identifier and `:` or `(`, so a line whose first two characters after the
@@ -128,6 +134,21 @@ const REGIONS = [
     // (`addon-slot.mjs`'s `installAddon`). A named type in that position would be this package claiming the host's
     // shape — so the region's replacement admits every value and the runtime says which values are a module.
     wasmBody: 'export function storeCreate(bindings: unknown, cfg: StoreConfig): StoreInstance;\n',
+  },
+  {
+    name: 'bindings',
+    begin: '// ⟦realm:bindings:begin⟧',
+    end: '// ⟦realm:bindings:end⟧',
+    // **THE NODE ARM HAS NO BINDINGS STEP** — its construction resolves the addon itself — so the source's body is a
+    // comment and the WASM arm's emission replaces it with the arm's one extra value-level name. **THE NODE ARM'S
+    // DECLARATION STILL CARRIES THE COMMENT**, which names the difference without declaring a function the Node arm
+    // does not export.
+    nodeBody: '// THE NODE ARM HAS NO BINDINGS STEP: the WebAssembly arm\'s declaration replaces this line with `initSync`.\n',
+    // **THE RETURN IS `unknown` FOR THE SAME REASON THE FACTORY'S FIRST POSITION IS** (`D-203` item 2): the package
+    // knows it answers the glue namespace, but that namespace's shape is the glue's and not this declaration's, and
+    // the runtime is what validates whatever `storeCreate` then reads. **`input` IS `unknown` BECAUSE IT IS THE HOST'S
+    // MODULE OR BYTES**, the domain the glue's own `initSync` accepts.
+    wasmBody: 'export function initSync(input: unknown): unknown;\n',
   },
 ];
 

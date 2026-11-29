@@ -13,7 +13,10 @@ supported.**
 architect's *"Lift the realm claim restriction and plan for the change"*; `D-157` item 1). **`@auspicion/provident-storeroom-js-wasm`
 carries the same store on a WebAssembly host**, its bindings handed in instead of looked for: no Node-API addon, no
 `filePath` (the key is not in domain there — a browser cannot write one), the `file` tier meaning *durable with no
-path*, saved through a caller's `saveCall` and seeded through an `initialImage`. **IT IS A SECOND PACKAGE AND NOT A
+path*, saved through a caller's `saveCall` and seeded through an `initialImage`. **ITS ENTRY EXPOSES THE BINDINGS STEP —
+`initSync(bytesOrModule)` initializes the host's module and answers the glue namespace `storeCreate(bindings, cfg)` takes
+at its first position** (`D-206`; FR-1) — **and the raw wasm exports object the glue's own `initSync` returns is refused
+by name at construction, never at the first verb.** **IT IS A SECOND PACKAGE AND NOT A
 SECOND ARM OF THIS ONE, AND NOTHING ABOVE MOVES FOR IT**: this package's realm claim, its one `exports` arm, its one
 module name and its `require` condition stand byte-for-byte. **AND THE SENTENCE THIS PARAGRAPH SITS UNDER REMAINS
 TRUE OF THIS PACKAGE**: what ships here reaches Node ESM and nothing else.
@@ -50,7 +53,7 @@ an edit belongs.
 
 **⟶ AND THE ONE FIGURE THIS PAGE CAN BE RIGHT ABOUT IS GENERATED AND ASSERTED, 2026-10-28 — `DEF-AC`'s third part, and `D-57`'s one surviving figure.** `RCA-8(g)` ANNOTATE-BESIDE: **every clause above stands BYTE-FOR-BYTE and is read THROUGH this one; nothing above moves.** **THE DEFECT THIS CLOSES: THIS PAGE DECLARED NO VERSION AT ALL** — a shipped document a consumer reads first, saying nothing about which release it describes — **so `scripts/publish.sh --figures` now GENERATES the line below from `bindings/js/package.json`'s `version` and REFUSES when it disagrees, exactly as it does at the guide's and the change list's own marked lines: three shipped documents, three version lines, one generator, one assertion.** **AND THE CUT-STATE IS NOT STATED HERE, OR ANYWHERE ELSE IN THIS PACKAGE'S DOCUMENTS** (`D-57`, the architect verbatim: *"Drop the cut-state"*): a document is sealed before the tag that would make its cut-state true, so **the cut-state is not a document's to state**; the record of what has been cut is the change list's, and it is past tense. **EVERY OTHER CLAIM OF THIS PAGE STANDS EXACTLY AS IT STOOD.**
 
-PUBLISH-README-VERSION-LINE: THE VERSION THIS README DESCRIBES IS `2.0.1`.
+PUBLISH-README-VERSION-LINE: THE VERSION THIS README DESCRIBES IS `2.1.0`.
 
 ## The one entry
 

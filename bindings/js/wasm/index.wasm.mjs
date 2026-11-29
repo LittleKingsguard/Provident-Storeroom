@@ -55,10 +55,17 @@
 // first constraint act exactly as it asks it on the Node arm.
 //
 // **TWO THINGS THIS FILE DOES NOT DO, BOTH NAMED BY THE DESIGN RATHER THAN DISCOVERED HERE** (`design.md` §8):
-// **it instantiates nothing** — `initSync` is the HOST's act, and this entry imports the initialised module's
-// namespace and calls functions — and **it has no `version` read**, because there is no `package.json` on this arm to
-// compare against, so the load path's mismatch arm is unreachable here by construction and not by a guard.
+// **⟶ THE FIRST MOVES ON 2026-11-29 — `D-206` / FR-1 / 2.1.0.** **This entry still instantiates nothing at its own
+// evaluation**, but it now EXPOSES `initSync(input)`, which performs the glue's synchronous initialization on the
+// HOST's input; **the host still supplies the bytes or the compiled module**, and the entry still calls functions on
+// the namespace it answers. **AND THE SECOND IS UNMOVED**: **it has no `version` read**, because there is no
+// `package.json` on this arm to compare against, so the load path's mismatch arm is unreachable here by construction
+// and not by a guard.
 import * as KERNEL from '../src/constraint-kernel.mjs';
+// **⟶ AND THE GLUE IS THE ENTRY'S OWN STATIC IMPORT FROM 2026-11-29 — `D-206` / FR-1 / 2.1.0.** The host still
+// supplies the bytes or the `WebAssembly.Module`; what moved is that the package's own `initSync` performs the
+// synchronous initialization and answers the glue NAMESPACE, so no consumer names `storeroom_js_binding.js`.
+import * as GLUE from './storeroom_js_binding.js';
 import { installAddon } from '../src/entry/addon-slot.mjs';
 import { installKernelResolver } from '../src/entry/kernel-loader.mjs';
 // **⟶ AND THE CLASS-DECISION INSTRUMENT'S SETTER IS THE SECOND HEAD'S TOO, 2026-11-17 — `D-156` ITEM 1, TAKEN.**
@@ -110,7 +117,9 @@ installClassInstrument((value) => {
 }, () => false);
 
 // ---------------------------------------------------------------------------------------------
-// THE SURFACE — `surface.md §2.9` item 1: the ONE value-level name, `storeCreate`, and NOTHING else.
+// THE SURFACE — `surface.md §2.9` item 1's ONE value-level name for the NODE arm, `storeCreate`, read with
+// **`D-206` (2026-11-29, FR-1 / 2.1.0): THIS ARM'S ENTRY CARRIES TWO — `storeCreate` AND `initSync`** — because
+// the host must reach the bindings through the package name and not through `node_modules/.../storeroom_js_binding.js`.
 // ---------------------------------------------------------------------------------------------
 
 /// **THE FACTORY, AT TWO POSITIONS — THE BINDINGS FIRST AND THE CONFIG SECOND** (`design.md` §2 shape (A): *"a
@@ -129,4 +138,23 @@ installClassInstrument((value) => {
 export function storeCreate(bindings, cfg) {
   installAddon(bindings);
   return storeCreateInstance(cfg);
+}
+
+/// **THE BINDINGS STEP — `D-206` / FR-1 / 2.1.0.** **THE HOST SUPPLIES THE MODULE; THE PACKAGE ANSWERS THE
+/// NAMESPACE.** `input` is the bytes, a compiled `WebAssembly.Module`, or a `{ module }` carrier — the domain
+/// the glue's own `initSync` accepts — and the answer is **the glue module's namespace**, which is the first
+/// position `storeCreate` takes.
+///
+/// **IT IS A WRAPPER AND NOT A RE-EXPORT, AND THE DIFFERENCE IS THE WHOLE OF THE BUG THIS STEP CLOSES**:
+/// wasm-bindgen's `initSync` returns the **raw wasm exports** (`__wbg_finalize_init` answers `wasm`), which is
+/// the object `storeCreate` now refuses by name. The module namespace is what carries the value-taking
+/// wrappers, so this function calls `initSync` for its effect and answers `GLUE`.
+///
+/// **IT LOADS NOTHING AND FETCHES NOTHING**: the host's input is the only source of bytes, the synchronous
+/// `initSync` performs the instantiation the host asked for, and this entry's graph still carries no `node:`
+/// specifier and no top-level `await`. **A SECOND CALL IS THE GLUE'S OWN IDEMPOTENT ONE**: `initSync` answers the
+/// module it already initialized, and this function still answers the namespace.
+export function initSync(input) {
+  GLUE.initSync(input);
+  return GLUE;
 }

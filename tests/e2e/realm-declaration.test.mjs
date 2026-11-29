@@ -44,13 +44,13 @@ const SOURCE_PATH = join(PACKAGE_DIR, 'index.d.ts');
 const SOURCE = readFileSync(SOURCE_PATH, 'utf8');
 const SCRIPT = join(REPO_ROOT, 'scripts', 'emit-declarations.mjs');
 
-// The generator's two emitted names, and the marker lines and bodies of the TWO regions it reads — transcribed
+// The generator's two emitted names, and the marker lines and bodies of the THREE regions it reads — transcribed
 // from the source and from `scripts/emit-declarations.mjs`, never computed from them.
 //
-// **⟶ ONE REGION UNTIL 2026-11-20; TWO FROM `D-203`** — the factory's position joined the `filePath` member's, and
-// the cells below read the set the same way they read the one: each region's markers once each at two spaces of
-// indentation, each region's body exactly the line the Node arm declares, and NO byte outside the regions moved
-// between the arms.
+// **⟶ ONE REGION UNTIL 2026-11-20; TWO FROM `D-203`; THREE FROM `D-206` / FR-1 / 2.1.0** — the factory's position
+// joined the `filePath` member's, and the bindings step joined both, and the cells below read the set the same way
+// they read the one: each region's markers once each at two spaces of indentation, each region's body exactly the
+// line the Node arm declares, and NO byte outside the regions moved between the arms.
 const NODE_FILE = 'index.d.ts';
 const WASM_FILE = 'index.wasm.d.ts';
 const BEGIN = '// ⟦realm:filePath:begin⟧';
@@ -61,11 +61,16 @@ const FACTORY_BEGIN = '// ⟦realm:factory:begin⟧';
 const FACTORY_END = '// ⟦realm:factory:end⟧';
 const FACTORY_SOURCE_BODY = 'export function storeCreate(cfg: StoreConfig): StoreInstance;\n';
 const FACTORY_WASM_BODY = 'export function storeCreate(bindings: unknown, cfg: StoreConfig): StoreInstance;\n';
+const BINDINGS_BEGIN = '// ⟦realm:bindings:begin⟧';
+const BINDINGS_END = '// ⟦realm:bindings:end⟧';
+const BINDINGS_SOURCE_BODY = '// THE NODE ARM HAS NO BINDINGS STEP: the WebAssembly arm\'s declaration replaces this line with `initSync`.\n';
+const BINDINGS_WASM_BODY = 'export function initSync(input: unknown): unknown;\n';
 
 /** **THE SET, IN SOURCE ORDER, AS THE GENERATOR DECLARES IT** — the reading the second cell below walks. */
 const REGIONS = [
   { name: 'filePath', begin: BEGIN, end: END, nodeBody: SOURCE_BODY, wasmBody: WASM_BODY },
   { name: 'factory', begin: FACTORY_BEGIN, end: FACTORY_END, nodeBody: FACTORY_SOURCE_BODY, wasmBody: FACTORY_WASM_BODY },
+  { name: 'bindings', begin: BINDINGS_BEGIN, end: BINDINGS_END, nodeBody: BINDINGS_SOURCE_BODY, wasmBody: BINDINGS_WASM_BODY },
 ];
 
 /** **THE MEMBER PATTERN, TRANSCRIBED FROM `tests/e2e/blind-entry-module.test.mjs`** — a line at the
@@ -132,7 +137,7 @@ const emit = () => {
 // THE CELLS
 // ---------------------------------------------------------------------------------------------
 
-test('realm-declaration · D-155 item 2 and docs/L3/wasm-realm/design.md §6 · THE SOURCE DECLARES THE `filePath` REALM REGION — two marker lines, once each, in that order, and filePath alone between them (a SECOND region, the one the factory stands in, joins it in `D-203` and is read by the cell below)', () => {
+test('realm-declaration · D-155 item 2 and docs/L3/wasm-realm/design.md §6 · THE SOURCE DECLARES THE `filePath` REALM REGION — two marker lines, once each, in that order, and filePath alone between them (the factory and bindings regions join it in `D-203` and `D-206` and are read by the cell below)', () => {
   const begins = occurrences(SOURCE, BEGIN);
   const ends = occurrences(SOURCE, END);
   // **⟶ "ONE REGION" READ THE WHOLE FILE UNTIL 2026-11-20; FROM `D-203` IT READS ONE REGION'S MARKERS**, which is
@@ -216,7 +221,7 @@ test('realm-declaration · D-155 item 2 · BOTH EMISSIONS ARE PRODUCED FROM THE 
   }
 });
 
-test('realm-declaration · D-155 item 2, D-203 and docs/L3/wasm-realm/design.md §6 · THE TWO EMISSIONS DIFFER ONLY INSIDE THE REGIONS — the WASM arm narrows filePath to never and spells the factory with two positions, and moves NEITHER the member\'s presence NOR its optionality', () => {
+test('realm-declaration · D-155 item 2, D-203, D-206 and docs/L3/wasm-realm/design.md §6 · THE TWO EMISSIONS DIFFER ONLY INSIDE THE REGIONS — the WASM arm narrows filePath to never, spells the factory with two positions, and adds the bindings step, and moves NEITHER the member\'s presence NOR its optionality', () => {
   const out = emit();
   try {
     assert.equal(out.status, 0, 'the emissions are produced for this cell to read. stderr: ' + out.stderr);
@@ -293,6 +298,16 @@ test('realm-declaration · D-155 item 2, D-203 and docs/L3/wasm-realm/design.md 
       + 'instantiates nothing and the runtime validates what arrives: ' + JSON.stringify(FACTORY_WASM_BODY.trim()));
     assert.equal(wasm.includes('\n' + FACTORY_SOURCE_BODY), false,
       'and the Node arm\'s signature is absent from the WASM arm — the defect `D-203` found was exactly its presence');
+
+    // (4c) **AND THE BINDINGS STEP IS THE THIRD REGION'S SUBJECT (`D-206` / FR-1 / 2.1.0)**: the WASM arm declares
+    // `initSync`, the Node arm declares no such export and keeps the comment the generator replaces.
+    assert.equal(wasm.includes('\n' + BINDINGS_WASM_BODY), true,
+      'the WASM arm\'s entry has the package-owned bindings step: ' + JSON.stringify(BINDINGS_WASM_BODY.trim()));
+    assert.equal(node.includes('\n' + BINDINGS_WASM_BODY), false,
+      'and the NODE arm declares no `initSync` — its construction resolves the addon and has no host-supplied module');
+    assert.equal(node.includes('\n' + BINDINGS_SOURCE_BODY), true,
+      'the NODE arm carries the source\'s own comment in that region, so the region is a declaration difference and '
+      + 'not a second hand-authored surface');
 
     // (5) THE MARKERS THEMSELVES STAND ON BOTH ARMS: each region is emitted and not consumed, so a reader
     // of either declaration sees the same marker pairs and each region is re-derivable from either

@@ -697,6 +697,11 @@ export interface BaseState {
  * sentence above is `2.0.0`'s own reading and stands; **what a reader needs is that this declaration now describes `2.0.1`**, whose class is a `PATCH` because
  * `D-203`'s fix changes the ARM's emitted declaration and no runtime byte** (`D-203` item 5: *"a patch on the arm at most … could not construct at all"*).
  * **The `MAJOR` reading above is not withdrawn: it is `2.0.0`'s, and this file has carried two classes since.**
+ * **⟶ AND THE VERSION LINE MOVES ONCE MORE, 2026-11-29 — `D-206` / FR-1 / 2.1.0.** **The two readings above stand as
+ * their dates' own; what a reader needs now is that this declaration describes `2.1.0`, whose class is a `MINOR` because
+ * the arm's entry gains the `initSync` value-level name and no published member is removed or narrowed.** **The Node
+ * arm's own declared surface is unmoved**: its one `storeCreate(cfg)` and its fifteen-member instance are the bytes they
+ * were, and the bindings step is the WASM arm's emission alone (the `bindings` region above).
  */
 export interface JournalOp {
   readonly opId: string;
@@ -1685,6 +1690,23 @@ export interface StoreInstance {
   // ⟦realm:factory:begin⟧
 export function storeCreate(cfg: StoreConfig): StoreInstance;
   // ⟦realm:factory:end⟧
+
+/**
+ * **THE BINDINGS STEP IS THE DECLARATION'S THIRD REALM-CONDITIONAL BYTE — ADDED 2026-11-29, `D-206` / FR-1 / 2.1.0.**
+ * **The WebAssembly arm's entry exposes `initSync(input)` so a host reaches the bindings through the package name and
+ * not through `node_modules/.../storeroom_js_binding.js`** (`FR-1`; the downstream handoff of 2026-11-29). The Node arm
+ * has no such export: its construction resolves the addon itself, so there is no host-supplied module to initialize and
+ * no bindings value for a caller to hold. **THE TWO COMMENT LINES THAT BRACKET THE BODY BELOW ARE THE REGION MARKERS
+ * `scripts/emit-declarations.mjs` READS** — at this file's two-space marker depth, like the `filePath` and `factory`
+ * regions — and **the WASM arm's emission replaces the Node comment with `export function initSync(input: unknown):
+ * unknown;` while the Node arm keeps the comment and every other byte.** **The return is `unknown` on purpose**: the
+ * package knows it answers the glue namespace, but the shape of that namespace is the glue's and not this declaration's,
+ * and the runtime is what validates the first position `storeCreate` then reads (`D-203` item 2's own reading of a
+ * host-supplied module).
+ */
+  // ⟦realm:bindings:begin⟧
+// THE NODE ARM HAS NO BINDINGS STEP: the WebAssembly arm's declaration replaces this line with `initSync`.
+  // ⟦realm:bindings:end⟧
 
 /**
  * **THE POST-CREATION CONSTRAINT PAIR — `parameter-semantics.md §2.24` (`PAR-JS-24`)**: the key the three

@@ -9712,3 +9712,47 @@ asserted nowhere** (`D-184` item 4).
    fails at the exchange exactly as `2.0.0`'s did, and the fix is the configuration rather than another credential.**
 4. **AND ONE THING IS DELIBERATELY NOT CLAIMED**: **`2.0.0`'s arm artefact stays as it is** — bootstrapped, unattested, and carrying the older bundled README. **A published
    version is immutable**, and `D-202` item 3 records those facts where they belong: **of `2.0.0`**.
+
+---
+
+### `D-206` — `FR-1` IS TAKEN AT `2.1.0`: THE WASM ARM'S ENTRY GAINS THE BINDINGS STEP, AND THE RAW `InitOutput` IS REFUSED AT CONSTRUCTION
+
+**DATE:** 2026-11-29. **BRANCH:** `main`. **HEAD:** `5edc10f`. **SOURCE:** the architect's *"Proceed with FR-1 proposed changes as 2.1.0 version"*, answering the downstream
+handoff `strata/records/fr1-wasm-bindings-handoff-2026-11-29.md`. **STATUS:** `ACTIVE`.
+
+1. **THE SURFACE IS TWO VALUE-LEVEL NAMES ON THE WASM ARM FROM THIS RELEASE — `storeCreate` AND `initSync`.** **The Node arm moves no byte and keeps its one name.**
+   `initSync(input)` takes the host's bytes, a compiled `WebAssembly.Module`, or the glue's `{ module }` carrier, performs the synchronous initialization, and answers
+   **the glue module's namespace** — the object carrying the value-taking wrappers — which is the first position `storeCreate(bindings, cfg)` takes. **THE HOST STILL
+   SUPPLIES THE MODULE; THE PACKAGE STILL FETCHES NOTHING AND REACHES NO FILESYSTEM.** **AND IT IS A WRAPPER AND NOT A RE-EXPORT**: wasm-bindgen's own `initSync` returns the
+   raw wasm exports (`__wbg_finalize_init` answers `wasm`), so a re-export would hand back exactly the trap this release refuses.
+2. **THE TRAP IS CLOSED AT CONSTRUCTION AND BY NAME.** `bindings/js/src/entry/addon-slot.mjs`'s `isBindings` now requires **both** own callables — `storeCreate` and
+   `initSync` — and a second predicate, `isRawInitOutput`, names the object that carries the first and not the second (`memory` is a `WebAssembly.Memory`, `initSync` is
+   absent). **THE REFUSAL IS `PAR-JS-12`'S ONE `TypeError` WITH NO `status` MEMBER** (`D-157` item 3), and its branch stands **before `classSpelling`** because on this arm
+   that helper's `structuredClone` probe throws for the function-bearing raw exports and would report *"a Proxy"* — measured in the review, and the reason the dedicated
+   message exists.
+3. **THE DECLARATION GAINS THE THIRD REALM REGION.** `bindings/js/index.d.ts` brackets the bindings step beside `filePath` and `factory`; the WASM arm's emission reads
+   `export function initSync(input: unknown): unknown;`, and the Node arm keeps the source's own comment and declares no such function. **`scripts/emit-declarations.mjs`
+   derives the set the same way it derived the first two**, and `tests/e2e/realm-declaration.test.mjs` walks the third region. **`unknown` is the honest type on both
+   positions**: the package knows it answers the glue namespace, but that namespace's shape is the glue's and the runtime validates what arrives (`D-203` item 2).
+4. **THE GUIDE TEACHES THE ROUTE.** `docs/guides/package-use.md` §13.1 and its second-realm bullet now show `import { initSync, storeCreate }` from the arm's package
+   name, the host supplying the bytes/module, and the raw `initSync` output named as the refused object. **The sentence that told a consumer to reach *"the glue's own
+   `initSync`"* is gone**: it was the instruction the published surface could not satisfy.
+5. **THE CELLS.** `CW-11` drives the arm's `initSync` -> `storeCreate` route and the raw-output refusal; `CW-4` proves the glue joins the entry's transitive set while no
+   `node:` specifier or top-level `await` does; `CW-6` keeps the arm's nineteen glue entries; `CW-10` compiles `initSync(input)` and `storeCreate(bindings, cfg)` against the
+   staged arm, with `storeCreate(cfg)` and `filePath: 'x'` still refused; and `realm-declaration.test.mjs` reads the third region.
+6. **THE CLASS IS A `MINOR` — `2.1.0` — AND THE NUMBER IS THE ARCHITECT'S OWN IN THIS ROW'S SOURCE.** **Fifteen version sites move together** (the main manifest, its five
+   exact pins, the six platform manifests, and the three generated version lines); **both landings are re-staged byte-for-byte**; **no tag is cut and no artefact is
+   published by this pass** (`release.md §4.1` — the three tag lines are printed for the architect and not run). **WHAT DOES NOT MOVE**: the store's fifteen members, the
+   arm's nineteen entries, every status and message, the Node package's public surface, the arm's `storeCreate(bindings, cfg)`, and every consumer already passing the glue
+   namespace.
+7. **MEASURED AFTER THE LANDING, ON THIS TREE.** `npm test` **`1402` / `1402` / `0`**, `0` skipped · `cargo test` **`690` passed / `0` failed** across its twenty-three
+   suites · `npm run typecheck` **`0`** · `cargo check --target wasm32-unknown-unknown` **`0 errors`** · `npm run build` **`0`** and the Node artefact re-stamped
+   `2.1.0` · `node scripts/build-wasm-package.mjs` **`exit 0`**, staging `@auspicion/provident-storeroom-js-wasm @ 2.1.0` with the three-region declaration ·
+   `tests/e2e/wasm-arm.test.mjs` **`10` / `10`** (`CW-11` among them, and the real wasm build rather than a simulated glue) · `tests/e2e/realm-declaration.test.mjs`
+   **`3` / `3`** · `npm run greens` **`CHAIN COMPLETE — 11 discovered runner(s), every one exit 0`** (the live battery **`103` / `103`**) ·
+   `npm run test:e2e` **`EXIT 0`** (installed battery **`14 PASS` · `1 LAYER-LIMIT` · `0 FAIL`**; `provident-storeroom-2.1.0.tgz`) ·
+   `scripts/publish.sh --figures` **`ok`** and `--cut-claims` **refused 0 / stale 0**. **NO TAG AND NO PUBLISH**: the three tag lines are printed for the architect and
+   not run (`release.md §4.1`).
+
+**TERMS: the value-level names on the arm (`2`) · the version sites (`15`) · the declaration regions (`3`) · the raw-output refusals (`1`) · the store statuses minted
+(`0`) · the code deep-imports a consumer still needs (`0`) · the tags cut (`0`) · the artefacts published (`0`).**

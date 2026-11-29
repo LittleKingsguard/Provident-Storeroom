@@ -31,6 +31,12 @@
 
 **Two shapes priced; (A) is the one this design draws.** **(A)** a factory `storeCreate(bindings, cfg)` in the WASM arm's own module — **the Node arm's `storeCreate(cfg)` is byte-unmoved**, one position, one export, and the two arms are already two modules, so `wasm-realm.md §2` row 2's *"closed at one member per build"* is exactly this shape. **(B)** `storeCreate` gains a position on one shared module — that moves the Node arm's declared one-position arity, every Node call site, and the `ONE_VALUE_EXPORT` and arity cells: **caller-facing and a declaration, not a design's.** **So the factory's SPELLING is the architect's; its SHAPE — `(bindings, cfg)` in, the same fifteen-member instance out — is this design's and every byte below assumes it.**
 
+**⟶ AND THE ARM'S ENTRY CARRIES A SECOND VALUE-LEVEL NAME FROM `2.1.0` — `D-206`, `FR-1` (2026-11-29).** **The host still supplies the bytes or the compiled module, and the
+entry still instantiates nothing at its own evaluation.** What moved is that the arm's own **`initSync(input)`** now performs the glue's synchronous initialization and
+answers **the glue module's namespace**, so no consumer names `node_modules/.../storeroom_js_binding.js`; the factory `storeCreate(bindings, cfg)` is byte-unmoved and takes
+that answer at its first position. **It is a wrapper and not a re-export**: the glue's `initSync` returns the raw wasm exports, which is the object `storeCreate` now refuses
+by name. **The sentence above that read *"closed at one member per build"* is the NODE arm's and the pre-`2.1.0` reading of this one; it is read through this clause.**
+
 `lib.rs` gains a target split the plan did not name: `crossing` stays `pub` and realm-pure; `facade`/`codec` are `#[cfg(not(target_arch = "wasm32"))]`; `wasm` is `#[cfg(target_arch = "wasm32")]`. **`crossing.rs` and `create_with_inputs` are byte-unmoved**; only `codec.rs`'s accessors are re-authored (§4). **The factory returns what `storeCreate` returns today** — fifteen own members, the same `Object.keys` census, the same non-enumerable row carrying an opaque handle. **The injection changes no entry:** the addon's `storeCreate` keeps one wire position and a `u32` answer on both arms.
 
 ## §3 · The refusal through the glue — **and the one figure `D-155` gets wrong**

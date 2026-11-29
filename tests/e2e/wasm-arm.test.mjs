@@ -58,7 +58,7 @@ async function arm() {
   const glue = await import(pathToFileURL(GLUE).href);
   glue.initSync({ module: new WebAssembly.Module(readFileSync(MODULE)) });
   const entry = await import(pathToFileURL(ENTRY).href);
-  loaded = { glue, storeCreate: entry.storeCreate };
+  loaded = { glue, storeCreate: entry.storeCreate, initSync: entry.initSync };
   return loaded;
 }
 
@@ -316,6 +316,11 @@ test('CW-4 · C-W4 — the entry\'s transitive set carries no `node:` specifier 
     + 'evaluates (`D-155` item 3\'s arm: the entry\'s own graph stays synchronous)');
 
   const set = transitiveSet(ENTRY);
+  // **⟶ AND THE GLUE IS IN THE SET FROM `D-206` / FR-1 / 2.1.0**: the entry's own `initSync` wrapper imports it
+  // statically, so the bindings step is on the entry's graph and the host still needs no deep import.
+  assert.ok(set.has(resolve(join(PKG, 'storeroom_js_binding.js'))),
+    'the entry statically imports the glue its `initSync` wrapper answers, so the bindings step is part of the '
+    + 'package surface and not a file the host names');
   const host = [];
   for (const [file, source] of set) {
     for (const match of source.matchAll(/from\s+'(node:[^']+)'|import\s+'(node:[^']+)'/g)) {
@@ -360,6 +365,54 @@ test('CW-6 · C-W6 — the module exports the nineteen declared entries, and `co
   assert.equal(names.includes('storeRelease'), true,
     'the nineteenth entry is `storeRelease` — the retirement the package\'s `STORE_RETIREMENT` callback calls, '
     + 'declared by `bindings/js/src/wasm.rs` and forwarded by `addon-slot.mjs`\'s `PASSED_THROUGH_ENTRIES`');
+});
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────
+// **`CW-11` · THE BINDINGS STEP AND THE RAW `InitOutput` REFUSAL — `D-206` / FR-1 / 2.1.0**
+//
+// **THE CONSUMER'S ROUTE IS THE ONE THIS CELL DRIVES**: the arm's own `initSync` takes the host's module or bytes and
+// answers the glue NAMESPACE, and the factory takes that answer at its first position. **THE GLUE FILE IS NOT NAMED
+// BY THE CONSUMER** — the entry imports it, and the package's own surface is the door.
+//
+// **AND THE TRAP IS MEASURED IN THE SAME CELL**: the glue's own `initSync` returns the RAW wasm exports, which carry
+// `storeCreate` and no `initSync`; `storeCreate` must refuse that object at construction, in the `TypeError` form
+// `D-157` item 3 fixed, with a message that names it. **A refusal at the first verb would be the bug this release
+// closes; a refusal that calls it *"a Proxy"* would be the `structuredClone` probe's false positive.**
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────
+test('CW-11 · D-206 / FR-1 — the entry exposes `initSync`, its answer constructs a store, and the raw `initSync` output is refused at construction', async () => {
+  const { glue, initSync, storeCreate } = await arm();
+  assert.equal(typeof initSync, 'function',
+    'the arm\'s entry exposes the bindings step the host reaches through the package name');
+
+  const bindings = initSync({ module: new WebAssembly.Module(readFileSync(MODULE)) });
+  assert.equal(bindings, glue,
+    'and its answer IS the glue module namespace — the object the dispatch table\'s value-taking wrappers stand on — '
+    + 'not the raw exports object the glue\'s own `initSync` returns');
+
+  const store = storeCreate(bindings, { journalLength: 8, listeners: [] });
+  assert.equal(store.write(['p'], 'mem', { a: 1 }).op.kind, 'write',
+    'a store constructed from that answer writes');
+  assert.deepEqual(store.read(['p']), { a: 1 },
+    'and reads the value it wrote — no externref triple reaches the caller');
+
+  // **THE RAW `InitOutput`, TAKEN FROM THE GLUE'S OWN `initSync`, IS THE OBJECT THIS RELEASE REFUSES BY NAME.**
+  const raw = glue.initSync({ module: new WebAssembly.Module(readFileSync(MODULE)) });
+  assert.equal(typeof raw.storeCreate, 'function',
+    'the raw object carries the callable `storeCreate` the old `isBindings` test admitted');
+  assert.equal(Object.hasOwn(raw, 'initSync'), false,
+    'and it carries no `initSync` — the one member that tells the raw exports from the glue namespace');
+
+  const refused = attempt(() => storeCreate(raw, { journalLength: 8, listeners: [] }));
+  assert.equal(refused.ok, false, 'so a construction handed it must refuse');
+  assert.equal(refused.caught instanceof TypeError, true,
+    'in the package\'s own class form — `PAR-JS-12`\'s `TypeError` (`D-157` item 3), not a store status and not a '
+    + 'host error from the first verb. It threw: ' + String(refused.caught && refused.caught.message));
+  assert.equal(Object.hasOwn(refused.caught, 'status'), false,
+    'whose `status` member is ABSENT, because no store exists at that instant');
+  assert.match(refused.caught.message, /raw WebAssembly exports object/,
+    'and the message NAMES the object rather than calling it a Proxy: ' + JSON.stringify(refused.caught.message));
+  assert.match(refused.caught.message, /initSync/,
+    'and names the step whose answer is the bindings: ' + JSON.stringify(refused.caught.message));
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -629,15 +682,16 @@ function stagedArm() {
 function fixtureSource(specifier) {
   return [
     '// GENERATED BY tests/e2e/wasm-arm.test.mjs\'s CW-10 — `D-203` item 5. Compiled with --noEmit, never run.',
-    `import { storeCreate } from '${specifier}';`,
+    `import { initSync, storeCreate } from '${specifier}';`,
     `import type { StoreConfig, StoreInstance } from '${specifier}';`,
     '',
-    '// THE HOST INSTANTIATES NOTHING HERE: the module is the caller\'s, so its declared type is `unknown`.',
-    'const bindings: object = {};',
+    '// THE HOST SUPPLIES THE MODULE OR BYTES; `initSync` ANSWERS THE BINDINGS THE FACTORY TAKES.',
+    'const input: unknown = {};',
+    'const bindings = initSync(input);',
     '// AND THIS `cfg` CARRIES NO `filePath` — it is not in domain on this arm (`D-154` item 4).',
     'const cfg: StoreConfig = { journalLength: 256, listeners: [] };',
     '',
-    '// LIMB ONE — THE TWO-POSITION CONSTRUCTION THE RUNTIME AND THE GUIDE REQUIRE. It must compile.',
+    '// LIMB ONE — THE BINDINGS STEP AND THE TWO-POSITION CONSTRUCTION THE RUNTIME AND THE GUIDE REQUIRE. Both must compile.',
     'const store: StoreInstance = storeCreate(bindings, cfg);',
     "store.read(['a'], 'mem');",
     '',
@@ -652,8 +706,8 @@ function fixtureSource(specifier) {
   ].join('\n');
 }
 
-test('CW-10 · D-203 — a TypeScript consumer compiled against the STAGED ARM writes `storeCreate(bindings, cfg)` and '
-  + 'typechecks, while `storeCreate(cfg)` and `filePath` are both refused', () => {
+test('CW-10 · D-203 and D-206 — a TypeScript consumer compiled against the STAGED ARM writes `initSync(input)` then '
+  + '`storeCreate(bindings, cfg)` and typechecks, while `storeCreate(cfg)` and `filePath` are both refused', () => {
   const declared = stagedArm();
   assert.ok(existsSync(TSC), 'the project\'s own compiler is present and is what this cell drives: ' + TSC);
 
@@ -685,12 +739,14 @@ test('CW-10 · D-203 — a TypeScript consumer compiled against the STAGED ARM w
     // ── THE THREE LIMBS, READ AT THE COMPILER'S OWN ANSWER. `tsc` exits 0 only when limb one compiled, and when both
     //    `@ts-expect-error` directives were USED — an unused one is `TS2578`, which is an error of this run.
     assert.equal(run.status, 0,
-      'CW-10, `D-203` item 5: a TypeScript consumer of the WebAssembly arm must be able to write the construction its '
-      + 'runtime and its guide require. `storeCreate(bindings, cfg)` must TYPECHECK, `storeCreate(cfg)` must NOT (its '
-      + '@ts-expect-error must be USED), and `filePath` must NOT (`never`). The compilation that decides this is over '
+      'CW-10, `D-203` item 5 and `D-206`: a TypeScript consumer of the WebAssembly arm must be able to write the '
+      + 'bindings step and the construction its runtime and its guide require. `initSync(input)` and '
+      + '`storeCreate(bindings, cfg)` must TYPECHECK, `storeCreate(cfg)` must NOT (its @ts-expect-error must be USED), '
+      + 'and `filePath` must NOT (`never`). The compilation that decides this is over '
       + `the STAGED ARM at ${ARM_DECLARATION}; tsc said: ${output}`);
-    console.log('[CW-10] tsc --noEmit over the staged arm: exit 0 — `storeCreate(bindings, cfg)` compiles, '
-      + '`storeCreate(cfg)` and `filePath` are both refused at their own `@ts-expect-error` lines');
+    console.log('[CW-10] tsc --noEmit over the staged arm: exit 0 — `initSync(input)` and '
+      + '`storeCreate(bindings, cfg)` compile, `storeCreate(cfg)` and `filePath` are both refused at their own '
+      + '@ts-expect-error lines');
 
     // ── AND THE BYTES THE COMPILER READ ARE THE ARM'S, NAMED SO THE READING ABOVE CANNOT BE OF SOME OTHER FILE: the
     //    factory's region body is the TWO-position line, and the Node arm's source beside it is the ONE-position line —
@@ -714,6 +770,25 @@ test('CW-10 · D-203 — a TypeScript consumer compiled against the STAGED ARM w
     assert.equal(nodeLines[nodeBegin + 1], 'export function storeCreate(cfg: StoreConfig): StoreInstance;',
       'and the NODE arm\'s signature is the one position it has always had — the movement is the realm\'s and not the '
       + 'package\'s. It reads: ' + JSON.stringify(nodeLines[nodeBegin + 1]));
+
+    // **AND THE BINDINGS STEP LANDS ON THE ARM AND NOWHERE ELSE (`D-206` / FR-1 / 2.1.0).**
+    const armBindingsBegin = armLines.indexOf('  // ⟦realm:bindings:begin⟧');
+    assert.notEqual(armBindingsBegin, -1, 'the arm\'s declaration carries the bindings region\'s begin marker at the '
+      + 'marker depth this file uses: ' + JSON.stringify('  // ⟦realm:bindings:begin⟧'));
+    assert.equal(armLines[armBindingsBegin + 1], 'export function initSync(input: unknown): unknown;',
+      'and the body between the bindings region\'s markers is the arm\'s package-owned bindings step. It reads: '
+      + JSON.stringify(armLines[armBindingsBegin + 1]));
+    assert.equal(armLines[armBindingsBegin + 2], '  // ⟦realm:bindings:end⟧',
+      'and that region is closed at the same depth it opened');
+
+    const nodeBindingsBegin = nodeLines.indexOf('  // ⟦realm:bindings:begin⟧');
+    assert.notEqual(nodeBindingsBegin, -1, 'the SOURCE declaration carries the same marker pair, because the arm\'s '
+      + 'emission is this file\'s bytes with the region\'s body replaced and not a second authored surface');
+    assert.match(nodeLines[nodeBindingsBegin + 1], /^\/\/ THE NODE ARM HAS NO BINDINGS STEP/,
+      'and the NODE arm\'s body in that region is the source\'s own comment — no `initSync` is declared for a build '
+      + 'whose construction resolves the addon itself. It reads: ' + JSON.stringify(nodeLines[nodeBindingsBegin + 1]));
+    assert.equal(nodeLines.includes('export function initSync(input: unknown): unknown;'), false,
+      'so the NODE arm declares no `initSync` at any line');
 
     assert.equal(declared.includes('  readonly filePath?: never;\n'), true,
       'and the FIRST region still lands on this arm: `filePath` narrows to `never` (`D-155` item 2), which is the '
