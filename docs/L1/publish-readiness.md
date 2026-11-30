@@ -345,8 +345,10 @@ cut, no artefact is published, packed, installed or attested by this pass**, and
 
 ## §14 · The ledger as it stands, `2026-11-29` — `2.1.1` is prepared, and the bundled-host defect is closed
 
-**THE CLASS IS A PATCH — `2.1.1` — AND ITS SOURCE IS `AN-47`, THE DOWNSTREAM HANDOFF OF 2026-11-29.** **The landing is commit `b5aaa37`, pushed
-to `origin/main`, and `scripts/publish.sh --check` passed on that clean, pushed tree.** **`initSync` answered the glue module namespace; a native
+**THE CLASS IS A PATCH — `2.1.1` — AND ITS SOURCE IS `AN-47`, THE DOWNSTREAM HANDOFF OF 2026-11-29.** **The release landing is commit `b5aaa37`; the
+`linux-arm64` leg then measured a test-only race in the `RollbackCompacted` drive, fixed at `7a99a06` by giving the drive `DrivePath::unique` instead of a PID-keyed
+scratch path.** **`scripts/publish.sh --check` passed on `b5aaa37`, the tag `v2.1.1` was moved from `9c4cfc3` to `7a99a06`, and the re-run at `7a99a06` passed all
+seven jobs.** **`initSync` answered the glue module namespace; a native
 namespace's exports are own data properties, but esbuild's `__export` makes them own accessors, and `isBindings` is own-data-only by `D-35`.** **So a bundled host
 passed the package's own answer back and `storeCreate` refused it as *"a Proxy"*.** **`D-207` fixes the answer, not the gate**: `initSync` returns
 `Object.fromEntries(Object.entries(GLUE))`, the same functions as own data members, so the caller passes it back unchanged. **The raw `InitOutput` is still refused
@@ -367,7 +369,8 @@ by name, and `storeCreate` and the declaration do not move.**
 | **the installed battery** (packed, clean install) | **`EXIT 0`** — `14 PASS` · `1 LAYER-LIMIT` · `0 FAIL`; `provident-storeroom-2.1.1.tgz` |
 | **`publish.sh --figures`** | **`ok`** — three shipped documents, three version lines, all `2.1.1` |
 | **`publish.sh --cut-claims`** | **`ok`** — accepted 84, **refused 0**, **stale 0** |
-| **`publish.sh --check`** | **`EXIT 0`** — every leg green; the expected tag warning is *"tag(s) above do not match the manifest version `2.1.1`"*, because `v2.1.1` is the architect's tag and is not cut |
+| **`publish.sh --check`** | **`EXIT 0`** on `b5aaa37` — every leg green; the expected tag warning is *"tag(s) above do not match the manifest version `2.1.1`"*, because `v2.1.1` is the architect's tag and was not cut at that instant |
+| **the `linux-arm64` leg** | **the first `v2.1.1` run failed only there** — the `RollbackCompacted` drive's PID-keyed scratch path was shared by parallel cells; `7a99a06` gives it `DrivePath::unique`, and **the tag move's re-run passed all seven jobs** |
 
 **WHAT SHIPS.** **Seven artefacts at `2.1.1`**, with the `wasm` job beside the matrix and `main` last. **`RELEASE-NOTES.md` §2.1.1** declares the patch, the defect,
 the own-data answer and the fifteen version sites; **the guide's §13.1 says the answer is a plain data object and a bundled host needs no copy**; both landings are

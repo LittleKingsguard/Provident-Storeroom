@@ -9776,8 +9776,14 @@ handoff `strata/records/fr1-wasm-bindings-handoff-2026-11-29.md`. **STATUS:** `A
    assertion to own **data** descriptors for `storeCreate`, `initSync`, `read` and `write`, and keeps the raw-output refusal. **The esbuild reproduction was re-driven
    after the fix**: the bundled consumer constructs, writes and reads, where `2.1.0` refused it with the Proxy spelling.
 4. **THE CLASS IS A PATCH — `2.1.1` — BY `D-203`'S PRECEDENT**: the form being replaced **could not construct in the bundled host at all**, and no published
-   declaration member is removed or narrowed. **Fifteen version sites move together**; **both landings are re-staged byte-for-byte**; **no tag is cut and no artefact
-   is published by this pass**.
+   declaration member is removed or narrowed. **Fifteen version sites move together**; **both landings are re-staged byte-for-byte**; **no artefact is published by
+   this pass**.
+5. **AND THE `linux-arm64` LEG FOUND A TEST-ONLY RACE, WHICH IS FIXED IN THE SAME LANDING.** **`support::fail_code_drive`'s `RollbackCompacted` arm named its
+   scratch file by PROCESS ID, and every cell of one test binary shares that id while the cells run on parallel threads** — so two drives could meet on one path and
+   the arm answered the negative. **The drive now takes `DrivePath::unique`, the guard the `FileCommitFailed` drive already uses**, and its assertions are unmoved.
+   **The tag `v2.1.1` was moved from `9c4cfc3` to the test-fix commit `7a99a06` and the re-run passed all seven jobs** — a tag move on a release with no public
+   artefact, the recovery `release.md` names for a failure before the main package; **the package bytes are the same as the first attempt, and the test fix is the
+   only difference.**
 
 **TERMS: the version (`2.1.1`) · the version sites (`15`) · the answer's shape (plain data object) · the class test moved (`0`) · the store statuses minted (`0`) · the
-tags cut (`0`) · the artefacts published (`0`).**
+tags moved (`1`, before any public artefact) · the artefacts published (`0`).**
