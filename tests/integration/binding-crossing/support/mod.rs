@@ -742,11 +742,13 @@ pub fn fail_code_drive(code: &'static str) -> bool {
                     .map(|_| ()),
             ) == Some("JournalOpUnknown".to_string());
             // ── (b) THE SAME WINDOW ON A STORE WITH A PATH: THE REGENERATION, AND NO CODE.
-            let path = std::env::temp_dir().join(format!(
-                "storeroom-js-d164-floor-{}.json",
-                std::process::id()
-            ));
-            let path_str = path.to_str().expect("a temp path is UTF-8").to_string();
+            // **AND THE PATH IS THIS DRIVE'S OWN — NOT PID-KEYED.** Two cells of one test binary run on
+            // parallel threads and share a PID, so a PID-keyed path is a shared mutable fixture: the
+            // `linux-arm64` leg measured exactly that collision as a false refusal. `DrivePath::unique`
+            // gives this drive a directory no other drive of this process can name.
+            let scratch = DrivePath::unique("storeroom-js-d164-floor", "store.json");
+            let path = std::path::PathBuf::from(scratch.as_str());
+            let path_str = scratch.as_str().to_string();
             let Ok(mut inst) = create(&cfg_at(&path_str, 2)) else {
                 return false;
             };
