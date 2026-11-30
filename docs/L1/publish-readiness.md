@@ -423,3 +423,26 @@ landings are byte-identical to their authored homes.
 **`2.1.1` WAS NEVER PUBLIC.** Its staged artefacts are superseded by this patch and should be rejected rather than approved. **THE ONE ACT LEFT IS THE
 ARCHITECT’S TAG.** **No tag is cut, no artefact is published, packed, installed or attested by this pass**, and the cut-state is not a document’s to state
 (`D-57`).
+
+---
+
+## §16 · `2.1.2` IS PUBLISHED, `2026-11-30` — the synchronous return is live on both arms
+
+**`v2.1.2` → `8d60769`, and the release is PUBLISHED.** **The workflow run `46509042231` completed with all seven jobs successful; the seven staged
+artefacts were approved by the architect (`rarasey`) with npm’s deferred 2FA, and the registry now answers `2.1.2` as `latest` for all seven names.**
+
+| the release | the reading |
+|---|---|
+| tag | **`v2.1.2` → `8d60769`** |
+| workflow | **run `46509042231` — completed / success**, all seven jobs |
+| npm `latest` | **`2.1.2`** on the main package, the five native packages and the WebAssembly package |
+| provenance | **SLSA v1** on the main package; publisher **GitHub Actions**, approver **`rarasey`** |
+| first-stage proof | `@auspicion/provident-storeroom-js-linux-x64-gnu@2.1.2` approved and published; the remaining six approved in order, main last |
+| released-bytes drive | a clean `/tmp` install of `provident-storeroom@2.1.2` and `@auspicion/provident-storeroom-js-wasm@2.1.2`: the Node arm’s sync returner answers `returnedValues {h: {sync:true}}` with **no thenable**, and the wasm arm’s `initSync` → `storeCreate` answers `{wh: {wasm:true}}` with **no thenable** and reads the value back |
+
+**WHAT WAS PUBLISHED IS EXACTLY WHAT §15 MEASURED.** The seven artefacts are the staged bytes of the successful tag run; the release notes’ §2.1.2, the guide’s
+body-scoped clause and both landings travelled with them. **`2.1.0` AND `2.1.1` WERE NEVER PUBLIC**, so no deprecation is owed for either; **`2.0.1` remains the
+prior public version.**
+
+**THE RELEASE ACT IS DONE.** The only named residual is the usual one: a fresh clone cannot run green until the Node artefact is built, because the `.node` is
+untracked and gitignored (`§4`). **No further tag, publish, pack, install or attestation is owed by this pass.**
