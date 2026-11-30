@@ -657,7 +657,15 @@ export interface StoreRefusal {
  */
 export type Handle = string;
 
-/** The caller's listener: any JS function, invoked with the triggering address as its ONE argument. */
+/**
+ * The caller's listener: any JS function, invoked with the triggering address as its ONE argument.
+ *
+ * **THE RETURN IS OUTSIDE THIS FUNCTION TYPE'S DECLARED CONTRACT AND IS CARRIED ANYWAY** (`D-208` / `AN-1`): a body
+ * that returns a non-`undefined` value contributes it to the act's `returnedValues` map — on the all-synchronous arm
+ * as well as the awaited one — and a body that returns `undefined` contributes nothing. **`void` is kept because a
+ * value-returning function is assignable to it and the package, not the caller, reads the answer**; the runtime datum
+ * is declared at `returnedValues` and not by widening this position.
+ */
 export type Listener = (address: Address) => void;
 
 /**
@@ -891,6 +899,12 @@ export interface WriteRecord {
    * `RETURNED_VALUES_EMPTY`, one frozen constant meaning *"no body returned a value"*, which is the same fact whether no
    * settle ran at all or a settle found none. **Never absent, never `undefined`, never a fresh `{}` per call** (`D-150`
    * item 2, verbatim: *"present always, never absent, never `undefined`"*), on `D-77`'s rule.
+   *
+   * **⟶ AND THE ALL-SYNCHRONOUS ARM CARRIES ITS VALUES FROM 2026-11-30 — `D-208` / `AN-1`.** **`settledAnswerSync`
+   * installs the same map from `deliver`'s `syncSettle(invoked)` where the delivered set has no thenable**, so a
+   * synchronous body that returned a value contributes its entry even though no settle was built. **The sentence
+   * above that read *"the same fact whether no settle ran at all or a settle found none"* is read through this
+   * clause**: the empty constant means no body returned a value, and no longer means no body suspended.
    *
    * **IT IS NOT A SECOND `triggered`, AND IT CARRIES NO HANDLE→ADDRESS RELATION.** The map's keys are HANDLES and nothing
    * here names an address: the `{handle, address}` pairs stay `triggered`'s above. **Nor is it the channel it replaced** —

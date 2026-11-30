@@ -1,5 +1,5 @@
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════
-// U-STOREROOM-08 RETURN-VALUES — SEVEN CELLS, ONE test() EACH, IN THE ORDER RV-1 ... RV-7.
+// U-STOREROOM-08 RETURN-VALUES — EIGHT CELLS, ONE test() EACH, IN THE ORDER RV-1 ... RV-8.
 //
 // **THE UNIT, IN ONE SENTENCE** (D-149 item 2, D-150 items 1-3): the act's receipt carries the delivered set's
 // SETTLED RETURN VALUES as a NON-ENUMERABLE, configurable own ACCESSOR named returnedValues, ONE ENTRY PER
@@ -20,6 +20,8 @@
 //   * D-150 item 3 — StoreInstance is unmoved at FIFTEEN own members (RV-5).
 //   * D-148 item 1(c) — a body that returns undefined contributes NO ENTRY, and the silence is the client's:
 //     ABSENCE, not present-and-undefined (RV-2); the same absence holds for a body that REJECTED (RV-3).
+//   * D-208 / AN-1 — the all-synchronous arm carries a synchronous return too, without building a promise; the
+//     same body's value no longer depends on whether a sibling suspended (RV-8).
 //
 // **THE THREE RULES THAT BIND EVERY CELL BELOW, STATED ONCE.**
 //
@@ -727,4 +729,80 @@ test('RV-7 · THE DELETE RECEIPT CARRIES IT TOO — four enumerable keys, nine o
   assert.equal(ownNames.length, 9,
     '**A DELETE\'S RECEIPT MUST READ NINE OWN NAMES** — the four typed plus commit, discarded, log, '
       + 'bodyFailures and returnedValues (D-149 item 2, moving eight to nine): read ' + JSON.stringify(ownNames));
+});
+
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════
+// CELL 8 OF 8 · RV-8 — THE ALL-SYNCHRONOUS ARM CARRIES A VALUE TOO (`D-208` / `AN-1`).
+//
+// THE FINDING: `deliver` collected every body's return, but `settle` answered `null` when no body suspended and
+// the value map was installed only on the settle path. So a synchronous returner was indistinguishable from an
+// `undefined`-returner, while the SAME body's value was carried whenever an unrelated sibling suspended — a
+// set-scoped datum over a per-body rule.
+//
+// THE FIX: `deliver` answers a synchronous settle on the all-synchronous arm, and `settledAnswerSync` installs
+// the same map without building a promise. This cell reads the record, not a thenable, and asserts the value.
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+test('RV-8 · THE ALL-SYNCHRONOUS ARM CARRIES A RETURNED VALUE — no promise, no settle, and the map still names the handle (D-208 / AN-1)', async (t) => {
+  // ── (a) ONE SYNCHRONOUS RETURNER. ─────────────────────────────────────────────────────────────────────────
+  const syncStore = make();
+  syncStore.listen('rv8-sync', [['rv8-a']]);
+  syncStore.register('rv8-sync', () => ({ direct: true }));
+
+  const syncAnswer = captured(() => syncStore.write(['rv8-a'], 'mem', 1));
+  assert.equal(syncAnswer.ok, true, 'the sync write must stand');
+  assert.equal(isThenable(syncAnswer.value), false,
+    '**THE ALL-SYNCHRONOUS ANSWER MUST REMAIN A RECORD** (D-208 keeps PIN-6): thenable = '
+      + String(isThenable(syncAnswer.value)));
+
+  const syncMap = memberOf(syncAnswer.value, 'returnedValues');
+  assert.equal(syncMap.present, true,
+    'the accessor is present on the sync arm: own names read '
+      + JSON.stringify(Object.getOwnPropertyNames(syncAnswer.value)));
+  assert.deepEqual(sortedKeys(syncMap.value), ['rv8-sync'],
+    '**THE SYNCHRONOUS RETURNER MUST BE IN THE MAP** (D-149 item 2): read ' + JSON.stringify(syncMap.value));
+  assert.deepEqual(syncMap.value['rv8-sync'], { direct: true },
+    'and the entry is the value the body returned, not a promise: read '
+      + JSON.stringify(syncMap.value['rv8-sync']));
+  assert.deepEqual(Object.keys(syncAnswer.value.bodyFailures), [],
+    'and a synchronous return is not a failure: read ' + JSON.stringify(syncAnswer.value.bodyFailures));
+
+  // ── (b) THE SAME BODY BESIDE A SUSPENDING SIBLING — THE TWO ARMS MUST AGREE. ─────────────────────────────
+  const mixedStore = make();
+  mixedStore.listen('rv8-mixed-sync', [['rv8-b']]);
+  mixedStore.register('rv8-mixed-sync', () => ({ direct: true }));
+  mixedStore.listen('rv8-mixed-async', [['rv8-b']]);
+  mixedStore.register('rv8-mixed-async', async () => ({ async: true }));
+
+  const mixedAnswer = mixedStore.write(['rv8-b'], 'mem', 1);
+  assert.equal(isThenable(mixedAnswer), true,
+    'the suspending sibling withholds the answer, as it always did');
+  const mixedRecord = await mixedAnswer;
+  const mixedMap = memberOf(mixedRecord, 'returnedValues').value;
+  assert.deepEqual(sortedKeys(mixedMap), ['rv8-mixed-async', 'rv8-mixed-sync'],
+    '**THE SAME SYNCHRONOUS BODY MUST ANSWER THE SAME WAY WITH A SUSPENDING SIBLING** (the datum is '
+      + 'body-scoped, not set-scoped): read ' + JSON.stringify(mixedMap));
+  assert.deepEqual(mixedMap['rv8-mixed-sync'], { direct: true },
+    'and its entry is unchanged: read ' + JSON.stringify(mixedMap['rv8-mixed-sync']));
+
+  // ── (c) THE DELETE'S RECEIPT CARRIES IT ON THE ALL-SYNCHRONOUS ARM TOO. ──────────────────────────────────
+  const deleteStore = make();
+  deleteStore.write(['rv8-d'], 'mem', 5);
+  deleteStore.listen('rv8-delete', [['rv8-d']]);
+  deleteStore.register('rv8-delete', () => 'delete-value');
+  const deleteAnswer = captured(() => deleteStore.delete(['rv8-d']));
+  assert.equal(deleteAnswer.ok, true, 'the sync delete must stand');
+  assert.equal(isThenable(deleteAnswer.value), false,
+    '**THE ALL-SYNCHRONOUS DELETE MUST REMAIN A RECORD**: thenable = '
+      + String(isThenable(deleteAnswer.value)));
+  const deleteMap = memberOf(deleteAnswer.value, 'returnedValues').value;
+  assert.deepEqual(sortedKeys(deleteMap), ['rv8-delete'],
+    '**THE DELETE RECEIPT CARRIES THE SYNCHRONOUS VALUE** (D-149 item 2 read for the delete): read '
+      + JSON.stringify(deleteMap));
+  assert.equal(deleteMap['rv8-delete'], 'delete-value',
+    'and the entry is what the body returned: read ' + JSON.stringify(deleteMap['rv8-delete']));
+
+  t.diagnostic('RV-8 · sync write = ' + JSON.stringify(syncMap.value)
+    + '; mixed write = ' + JSON.stringify(mixedMap)
+    + '; sync delete = ' + JSON.stringify(deleteMap));
 });

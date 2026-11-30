@@ -158,17 +158,20 @@ export function commitPositionRefusal(commit) {
 ///     `externalCall` handed back, `address` is the binding's own address off the trigger pair (`:157`'s
 ///     `item.address`). **IT IS A LOCAL OF THIS FUNCTION AND NOT A COUNTER** — a count would have to be
 ///     module-level or a slot of `state`, *"a sixth slot `§4` must defend"* (`design.md §3`).
-///   * **THE TWO `null` ARMS**, which are what keep this landing invisible where nothing suspends: `null` where
-///     **`settlement` is falsy** — *this caller has no answer to withhold*, the creation's, the four registration
-///     instants' and the reversal's legs' arm (`PIN-2`: *"and **only** where an answer exists"*; `PIN-11`;
-///     `D-149` item 1) — and `null` where **no started invocation returned a thenable** (`PIN-6`, VERBATIM: *"A
-///     delivered set whose bodies are all synchronous produces **no thenable**: `deliver` answers `null`,
-///     `settledAnswer` is never invoked, `write` answers the record it answered before"*). **BOTH ARE TAKEN
-///     BEFORE `bodyFailures` IS REACHED**, so no all-synchronous delivery produces a promise anywhere.
-///   * **THE ANSWER `null | Promise<readonly BodyFailure[]>`** — `bodyFailures(invoked)` below, which awaits the one
-///     `Promise.allSettled` over the started invocations' returned values and answers the rejections as a datum.
-///     **IT CANNOT REJECT ON ANY ARM**: `Promise.allSettled` has no rejecting arm, and **no `async` frame stands
-///     between a store act and the caller** (`PIN-5`: *"No `Promise` rejection is a failure form on any arm"*).
+///   * **THE NO-SETTLEMENT `null` ARM** — `null` where **`settlement` is falsy**: *this caller has no answer to
+///     withhold*, the creation's, the four registration instants' and the reversal's legs' arm (`PIN-2`: *"and
+///     **only** where an answer exists"*; `PIN-11`; `D-149` item 1). **IT IS TAKEN BEFORE ANY THENABLE TEST**, so
+///     those instants read nothing and build nothing.
+///   * **THE ALL-SYNCHRONOUS ARM ANSWERS A SYNCHRONOUS SETTLE FROM 2026-11-30 — `D-208` / `AN-1`.** **`PIN-6`'s
+///     *"no thenable"* remains true; what changes is the answer**: `deliver` answers `syncSettle(invoked)`, a plain
+///     settled outcome whose returns are marked fulfilled, and the caller installs it with `settledAnswerSync`.
+///     **`settledAnswer` is still never invoked on this arm, the write still answers a record, and no `Promise` is
+///     built** — the `PIN-6` quote's *"`deliver` answers `null`"* is the pre-`D-208` reading and is read through this
+///     clause.
+///   * **THE AWAITED ARM'S ANSWER** — `bodyFailures(invoked)` below, which awaits the one `Promise.allSettled` over
+///     the started invocations' returned values and answers the rejections as a datum. **IT CANNOT REJECT ON ANY
+///     ARM**: `Promise.allSettled` has no rejecting arm, and **no `async` frame stands between a store act and the
+///     caller** (`PIN-5`: *"No `Promise` rejection is a failure form on any arm"*).
 ///
 /// **AND THE SEAM THIS LOOP MAY NOT CROSS — `D-73`, WHICH IS THE UNIT'S SPINE.** **NO `async` AND NO `await` STANDS
 /// ANYWHERE BETWEEN THE FIRST INVOCATION AND THE LAST** (`PIN-4`'s second half), **and no `try` closes around an
@@ -347,7 +350,12 @@ export function deliver(state, triggered, triggeringAddress, settlement) {
       break;
     }
   }
-  if (!thenable) return null;
+  // **⟶ AND THE ALL-SYNCHRONOUS SET ANSWERS A SYNCHRONOUS SETTLE FROM 2026-11-30 — `D-208` / AN-1.** **The set has
+  // no suspension to wait for, which is `PIN-6`; it does NOT follow that no body returned a value.** The answer is a
+  // plain settled-outcome object, installed by `settledAnswerSync` at the caller's tail with no `await` and no
+  // `Promise` built. **THE `settlement` GATE ABOVE STILL SPARES THE NO-RECEIPT INSTANTS**: creation, the four
+  // registration instants and the reversal's legs pass no settlement and still answer `null`.
+  if (!thenable) return syncSettle(invoked);
   return bodyFailures(invoked);
 }
 
@@ -381,6 +389,29 @@ export async function settledAnswer(settle, answer) {
   // settle**: `bodyFailures` below performed the one `Promise.allSettled`, and this frame resumes on the very microtask
   // the failure datum always resumed on, so the map is over outcomes already total and final.
   const settledOutcome = await settle;
+  return installSettled(settledOutcome, answer);
+}
+
+/// **⟶ ADDED 2026-11-30 — `settledAnswerSync(settle, answer)`: THE ALL-SYNCHRONOUS INSTALLER** (`D-208` / `AN-1`).
+/// **It is the same `installSettled` the awaited arm uses, entered with an already-settled outcome and WITHOUT an
+/// `await`**: the write's or delete's answer stays a record, `PIN-6`'s no-suspension property is kept, and no
+/// `Promise` is built on this arm. **Its settle is `deliver`'s `syncSettle`**, whose `settled` list marks the
+/// non-thenable returns fulfilled so the one `returnedValues` reader carries them.
+export function settledAnswerSync(settle, answer) {
+  return installSettled(settle, answer);
+}
+
+/// **WHETHER A SETTLE IS THE SYNCHRONOUS KIND** — a plain object answer from `deliver`, never a thenable. **The
+/// awaited settle is a `Promise`; the no-receipt arm is `null`.** The test is the language's own assimilation slot and
+/// reads no member of the record.
+export function isSynchronousSettle(settle) {
+  return settle !== null && typeof settle === 'object' && typeof settle.then !== 'function';
+}
+
+/// **THE ONE INSTALLER OF THE SETTLE'S TWO DATA** — the value map and the failure map, both symbol-keyed own data
+/// properties. **It is called by the awaited arm after its `await` and by the synchronous arm directly**, so the two
+/// arms cannot disagree about the device.
+function installSettled(settledOutcome, answer) {
   const failures = settledOutcome.failures;
   const values = returnedValues(settledOutcome.settled, settledOutcome.invoked);
   // **THE DATUM IS A SYMBOL-KEYED OWN DATA PROPERTY AND NEVER A MEMBER** (`A117` (D6)): invisible to `Object.keys` and
@@ -404,6 +435,20 @@ export async function settledAnswer(settle, answer) {
     configurable: true,
   });
   return answer;
+}
+
+/// **⟶ ADDED 2026-11-30 — `syncSettle(invoked)`: THE ALL-SYNCHRONOUS SETTLE, AND NO PROMISE IN IT** (`D-208` /
+/// `AN-1`). **The delivered set's returns are already values — none is a thenable, or `deliver` would have taken the
+/// settle below — so they are marked fulfilled here and handed to the same `returnedValues` reader the awaited arm
+/// uses.** **No `Promise`, no `await`, no `Thenable` and no scheduler is built or read**: the list is a local index
+/// loop and the object is one fresh record. **`failures` is the frozen empty constant**: a synchronous throw leaves
+/// `deliver` as a throw and never reaches this arm, so no rejection can be observed here.
+function syncSettle(invoked) {
+  const settled = [];
+  for (let i = 0; i < invoked.length; i += 1) {
+    appendOwn(settled, { status: 'fulfilled', value: invoked[i].returned });
+  }
+  return { failures: BODY_FAILURES_EMPTY, settled, invoked };
 }
 
 /// **⟶ ADDED 2026-11-17 — `bodyFailures(invoked)`: THE SETTLE ITSELF, AND THE PLURALITY AS DATA**
@@ -1343,9 +1388,11 @@ export function terminalArm(state, record) {
     // **⟶ AND THE SLOT'S VALUE IS THE SAVE'S WHERE THE SAVER'S ANSWER WAS AWAITED — 2026-11-17** (`D-153` item 2).
     // **One writer and one reader still** (`PIN-8`): the composed settle was created by the save block above and starts the
     // delivered set at its own tail, **after the save has settled and never before**, so `§2.11` clause 2's order holds on
-    // the awaited arm too. **The all-synchronous arm is byte-unmoved**: `deliver` is called exactly where it was, with the
-    // same four positions, and `PIN-6`'s *"no thenable anywhere"* stands for every `file`-arm write and every `saveCall`
-    // write whose saver answered in its own frame.
+    // the awaited arm too. **The all-synchronous arm's CALL is byte-unmoved; its VALUE is the synchronous settle from
+    // 2026-11-30** (`D-208` / `AN-1`): `deliver` is called exactly where it was, with the same four positions, and
+    // `PIN-6`'s *"no thenable anywhere"* stands for every `file`-arm write and every `saveCall` write whose saver
+    // answered in its own frame. **The slot's lifetime and its `null`-at-every-microtask property are unmoved**: the
+    // tail reads and clears it synchronously, and `settledAnswerSync` installs the values before the record is answered.
     state.legSettle = saveSettle === null ? deliver(state, triggered, triggeringAddress, true) : saveSettle;
   }
   return undefined;
@@ -1411,7 +1458,7 @@ export async function settledSaveAnswer(settle, answer) {
   ) {
     throw settledOutcome.refusal;
   }
-  return settledAnswer(settledOutcome, answer);
+  return installSettled(settledOutcome, answer);
 }
 
 /// **THE `saveCall` ARM'S WHOLE ACT, IN THE ONE ORDER `§2.11` DECLARES** — the export, the call, the verdict — and its

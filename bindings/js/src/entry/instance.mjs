@@ -46,7 +46,7 @@ import { admittedConstraintBatch, admittedListenerBatch, constraintAddress, deco
 // the receipt's third accessor**, installed at the delete's build beside `discarded` and at the rollback's record
 // beside `log` (`PIN-10`'s census: six own names, `Object.keys` unmoved). **NO OTHER NAME OF EITHER LINE MOVES.**
 import { FORGET_PAIR, INSTANCES, STORE_INDEX, STORE_RETIREMENT, TERMINAL_ARM, appendRepairLeg, carryRefusal, closeCommit, crossTriggered, currentWindow, entryOf, installAttemptSeam, isStoreReceiver, openCommit, writeRefusal, openConstructionFileGuard} from './state.mjs';
-import { commitPositionRefusal, constraintOverwrittenByListen, deliver, installListenRoute, installRegistrationDelivery, installRegistrationSave, installRegistrationSeam, listenerStandingAt, listenOn, registerOn, settledAnswer, terminalArm } from './delivery.mjs';
+import { commitPositionRefusal, constraintOverwrittenByListen, deliver, installListenRoute, installRegistrationDelivery, installRegistrationSave, installRegistrationSeam, listenerStandingAt, listenOn, registerOn, settledAnswer, settledAnswerSync, isSynchronousSettle, terminalArm } from './delivery.mjs';
 import { ARGUMENT_POSITION_FIRST, addressSetKey, carryConstraint, constraintDetached, constraintPairKey, constraintRefuse, constraintSite, constraintUncarried, constraintDelete, constraintWrite, constraintsKernel, currentRaise, defineBodyFailures, defineDiscardWitness, defineReturnedValues, defineResolutionLog, enumerateConstraints, judgeReversal, registrationCrossing, restoreHeldPair, reversalWatch, unionAddressSets, withEmptyLog, witnessDiscardedReversal, witnessRaise, withdrawStanding } from './constraints.mjs';
 
 // ---------------------------------------------------------------------------------------------
@@ -993,7 +993,12 @@ function constructStore(cfg, fileGuardSlot) {
           // (`design.md §4`, slot `state.legDelivery`: *"the design's rule puts **the wait outside that `finally`**,
           // so the `'arm'`/`'member'` window covers only the synchronous act"*), so a body suspended inside this
           // delete cannot make an interleaved write's terminal arm skip its delivery (`S-SLOTS-2`).
-          return settle === null ? receipt : settledAnswer(settle, receipt);
+          // **⟶ AND THE ALL-SYNCHRONOUS DELETE INSTALLS ITS VALUES WITHOUT A PROMISE FROM 2026-11-30 — `D-208` /
+          // `AN-1`.** The same three-way branch the write's tail takes: no settle keeps the receipt, a synchronous
+          // settle installs the value map synchronously, and the awaited settle keeps `settledAnswer`.
+          return settle === null
+            ? receipt
+            : (isSynchronousSettle(settle) ? settledAnswerSync(settle, receipt) : settledAnswer(settle, receipt));
         } finally {
           state.leg = standing;
           state.legDelivery = standingDelivery;

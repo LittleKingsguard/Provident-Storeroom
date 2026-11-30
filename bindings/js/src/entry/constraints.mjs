@@ -66,7 +66,7 @@ import { repairInCommit, repairLegs, runAttempt } from './kernel-attempt.mjs';
 // `state.legSettle` into a local, and the branch `settle === null ? recordOut : settledAnswer(settle, recordOut)`"*).
 // **IT IS `delivery.mjs`'S AND IS NOT A SECOND SETTLE**: one `await` over one `Promise.allSettled` that `deliver`
 // already started, inside a function body, and the edge it travels is the one above — so no cycle is added either.
-import { deliver, settledAnswer, isSaveSettle, settledSaveAnswer } from './delivery.mjs';
+import { deliver, settledAnswer, settledAnswerSync, isSynchronousSettle, isSaveSettle, settledSaveAnswer } from './delivery.mjs';
 // **⟶ AND THE CARRIERS, ADDED 2026-10-26 FOR THE REFUSAL'S OWN UNDOING (`DEF-W`'s `(a)`).** The
 // compensating act below reaches the store's own verb at its entry, with the SAME carrier forms every member
 // hands it (`carrier.mjs` is the boundary's one encoder for the three positions and imports nothing of this
@@ -961,7 +961,8 @@ export function constraintWrite(state, instance, address, tier, value) {
   // **⟶ AND THE RECEIPT'S FOURTH ACCESSOR IS INSTALLED BESIDE IT, AT THE SAME BUILD — 2026-11-17** (`D-150` item 1;
   // `D-149` item 2). `contract.md §8`'s boundary fixes that the outcomes are already total and final at the answer's
   // instant, so this unit defines a member over data it does not recompute — no second wait, no second settle. The
-  // ACCESSOR is installed on every arm and the DATUM is `settledAnswer`'s alone, which is why it is a getter again.
+  // ACCESSOR is installed on every arm and the DATUM is `settledAnswer`'s or, on the all-synchronous arm from
+  // 2026-11-30 (`D-208` / `AN-1`), `settledAnswerSync`'s — which is why it is a getter again.
   defineReturnedValues(recordOut);
   //
   // **⟶ AND THE ANSWER IS THE SETTLE'S OR THE RECORD'S, AND THE WAIT IS THE LAST THING THIS FUNCTION DOES —
@@ -983,6 +984,11 @@ export function constraintWrite(state, instance, address, tier, value) {
   // resolved into, and what crosses the caller's answer is the surface's ONE thrown form — `D-153` item 2's own sentence,
   // kept at the only frame that can throw it. **No `async` and no `await` stands in this function.**
   if (settle === null) return recordOut;
+  // **⟶ AND THE ALL-SYNCHRONOUS ARM INSTALLS ITS VALUES WITHOUT A PROMISE FROM 2026-11-30 — `D-208` / `AN-1`.**
+  // `deliver` answers a plain settled outcome where the delivered set had no thenable, so this frame stays
+  // synchronous and the write's answer stays a record. **THE AWAITED AND SAVE ARMS ARE BELOW, UNMOVED**: a thenable
+  // settle is never `isSynchronousSettle`, and the save's marked settle keeps its own branch.
+  if (isSynchronousSettle(settle)) return settledAnswerSync(settle, recordOut);
   return isSaveSettle(settle) ? settledSaveAnswer(settle, recordOut) : settledAnswer(settle, recordOut);
 }
 

@@ -16,7 +16,7 @@ claims to be installable.**
 
 **⟶ AND THE CUT-STATE IS DROPPED FROM THIS FILE, 2026-10-28 — `D-57`, THE ARCHITECT VERBATIM: *"Drop the cut-state."*** `RCA-8(g)` ANNOTATE-BESIDE: **the title line and every dated paragraph of this file stand BYTE-FOR-BYTE as the reading of their own date, THIS clause is the one that reads them, and not one byte is deleted.** **THE REASON IS STRUCTURAL AND IT WAS MEASURED THREE TIMES: A SHIPPED DOCUMENT IS SEALED BEFORE THE TAG THAT MAKES ITS CUT-STATE TRUE**, so every release packed before its tag ships a document denying itself, and a guard running in that release's own preflight can only ever confirm *"not cut"* — `1.2.0` shipped *"NOT CUT"*, `1.3.0` shipped *"`v1.3.0` DOES NOT EXIST"*, and this file's own head was stale within minutes of the tag that falsified it. **SO EVERY SENTENCE BELOW THAT CLAIMS WHETHER SOME VERSION IS OR IS NOT CUT — *"PREPARED — NOT CUT"*, *"no `v1.3.0`"*, *"nothing in this section is cut"*, *"the release is not cut"*, *"what is installed today is still `1.1.0`"*, and each reading printed beside them — IS READ THROUGH THIS CLAUSE: the cut-state is not a document's to state.** **WHAT SURVIVES IS THE ONE FIGURE A SHIPPED DOCUMENT CAN BE RIGHT ABOUT, AND IT IS GENERATED FROM THE MANIFEST AND ASSERTED BY THE PREFLIGHT:**
 
-PUBLISH-NOTES-VERSION-LINE: THE VERSION THIS CHANGE LIST DESCRIBES IS `2.1.1`.
+PUBLISH-NOTES-VERSION-LINE: THE VERSION THIS CHANGE LIST DESCRIBES IS `2.1.2`.
 
 **AND THE TAG SET SURVIVES AS A RECORD OF RELEASES — PAST TENSE, A LIST OF WHAT HAS BEEN CUT, NEVER A CLAIM ABOUT THE CURRENT ONE** (the record stands in `§1.4.0` below — the section this file's head called `§main` until it was re-cut to name the version it prepares, 2026-10-28 — beside the section for the tree this file describes). (`D-57`; `DEF-AC` (b) — `scripts/publish.sh --figures` generates that line from `bindings/js/package.json`'s `version` and refuses on any disagreement, in this file, in `bindings/js/README.md` and in the shipped guide: three documents, three version lines, one generator, one assertion.)
 
@@ -52,6 +52,35 @@ RELEASE-NOTES.md`.**
 `version`, its FIVE exact `optionalDependencies` pins, and the FIVE `platforms/*/package.json` versions. **The
 artefact is stamped from the manifest by `bindings/js/build.rs`, so `version()` answers `1.1.0`** and that is
 the value to assert against, not the crate's own `Cargo.toml` version.
+
+---
+
+## §2.1.2 · a PATCH — the synchronous return is carried: the all-synchronous delivered set installs `returnedValues` without building a promise, so a body’s value no longer depends on whether a sibling suspended
+
+**THE VERSION IS `2.1.2` AND ITS CLASS IS A PATCH — `D-208`, answering `AN-1`, the downstream handoff of 2026-11-30.** **THE ARTEFACT THAT MOVES IS
+`provident-storeroom`, THE MAIN PACKAGE, AND ITS SIX SIBLINGS CARRY THE SAME VERSION; NO STORE VERB, STATUS OR RECORD SHAPE MOVES.**
+
+**THE DEFECT.** `deliver` collected every body’s return, but `settle` answered `null` when **no** body suspended, and the value map was installed only on
+the settle path. **So on the all-synchronous arm `returnedValues` answered the frozen empty map even when a body had returned a value** — and the same
+body’s value was carried the moment an unrelated sibling suspended. **The datum was set-scoped; `D-149` item 2 says it is per body.**
+
+1. **THE ALL-SYNCHRONOUS ARM NOW ANSWERS A SYNCHRONOUS SETTLE.** `deliver` returns `syncSettle(invoked)` — the returns marked fulfilled — and the
+   caller installs it through `settledAnswerSync`. **No `Promise` is built, no `await` is entered, and the write or delete still answers its record**
+   (`PIN-6` is kept).
+2. **THE NO-RECEIPT INSTANTS ARE UNMOVED.** Creation, the four registration instants and the reversal’s legs pass no settlement and still answer
+   `null` and the frozen empty map.
+3. **ONE INSTALLER, TWO ARMS.** `settledAnswer` awaits its settle and then enters `installSettled`; `settledAnswerSync` enters the same installer
+   directly. **The value map and the failure map are installed by the same device on both arms**, and a synchronous return is a fulfilled value with
+   `bodyFailures` empty.
+4. **THE DOCBLOCKS BECOME TRUE TOGETHER.** `returnedValues` now carries a synchronous return; an empty map means *“no body returned a value”* and not
+   *“no body suspended”*. `Listener`’s `void` type is kept, with the runtime datum declared at `returnedValues`; **no public member is added**.
+5. **THE CELLS.** `RV-8` drives a sync returner, the same body beside a suspending sibling, and a synchronous delete; **the existing `RV-4` empty-arm
+   control still passes**, and `bodyFailures` is still the frozen empty map on the all-synchronous arm.
+
+**WHAT DOES NOT MOVE**: the store’s fifteen instance members · every status and message · the record’s three enumerable members and its seven/nine
+own-name census · `bodyFailures`’ shape · the awaited arm · and every consumer that reads `returnedValues` uniformly. **THE VERSION IS `2.1.2` AT
+FIFTEEN SITES, MOVING TOGETHER**; the artefact is stamped from the manifest, so `version()` answers `2.1.2`. **AND THIS RELEASE DESCRIBES `2.1.2` AND
+CLAIMS NO TAG** (`D-57`).
 
 ---
 

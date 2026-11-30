@@ -385,3 +385,39 @@ the WASM arm and owed on Node, and the two test files that reach `withAddon` thr
 
 **THE ONE ACT LEFT IS THE ARCHITECT'S TAG.** **No tag is cut, no artefact is published, packed, installed or attested by this pass**, and the cut-state is not a
 document's to state (`D-57`).
+
+---
+
+## §15 · The ledger as it stands, `2026-11-30` — `2.1.2` is prepared, and the synchronous return is carried
+
+**THE CLASS IS A PATCH — `2.1.2` — AND ITS SOURCE IS `AN-1`, THE DOWNSTREAM HANDOFF OF 2026-11-30.** **`deliver` collected every body's return, but the
+all-synchronous arm installed no value map: `settle` answered `null` and `returnedValues` answered the frozen `{}` even where a body had returned a value.**
+**`D-208` splits the two former `null` arms**: no settlement still answers `null`; a delivered set with no thenable answers `syncSettle(invoked)`, installed by
+`settledAnswerSync` with **no `Promise` and no `await`**. **`PIN-6` keeps the write’s record answer; `D-149` item 2’s per-body rule now holds on both arms.**
+
+| the leg | the reading |
+|---|---|
+| `npm test` | **`1403` / `1403` / `0`**, **`0` skipped** |
+| `npm run typecheck` | **`0`** |
+| `cargo test` | **`690` passed / `0` failed** |
+| `npm run build` | **`0`**; the Node artefact re-stamped **`2.1.2`** |
+| `node scripts/build-wasm-package.mjs` | **`exit 0`**; the wasm package staged at **`2.1.2`** |
+| **the WASM arm’s cells** | **`10` / `10`** |
+| `returned-values.test.mjs` | **`8` / `8`** — `RV-8` drives the sync returner, the mixed set and a sync delete; `RV-4`’s empty-arm control still passes |
+| `delivery-settle.test.mjs` | **`12` / `12`** |
+| **`npm run greens`** | **`CHAIN COMPLETE — 11 discovered runner(s), every one exit 0`** (live `103` / `103`) |
+| **the installed battery** | **`EXIT 0`** — `14 PASS` · `1 LAYER-LIMIT` · `0 FAIL`; `provident-storeroom-2.1.2.tgz` |
+| **`publish.sh --figures`** | **`ok`** — three shipped documents, three version lines, all `2.1.2` |
+| **`publish.sh --cut-claims`** | **`ok`** — accepted 84, **refused 0**, **stale 0** |
+
+**WHAT SHIPS.** **Seven artefacts at `2.1.2`**, with the wasm job beside the matrix and the main package last. **`RELEASE-NOTES.md` §2.1.2** declares the patch,
+the set-scoped defect, the synchronous installer and the fifteen version sites; **the guide’s `returnedValues` clause says the map is body-scoped**, and both
+landings are byte-identical to their authored homes.
+
+**WHAT DOES NOT MOVE**: the store’s fifteen instance members · every status and message · the record’s three enumerable members and its own-name census ·
+`bodyFailures`’ shape · the awaited arm · `Listener`’s `void` position (the runtime datum is declared at `returnedValues`) · and every consumer that reads
+`returnedValues` uniformly.
+
+**`2.1.1` WAS NEVER PUBLIC.** Its staged artefacts are superseded by this patch and should be rejected rather than approved. **THE ONE ACT LEFT IS THE
+ARCHITECT’S TAG.** **No tag is cut, no artefact is published, packed, installed or attested by this pass**, and the cut-state is not a document’s to state
+(`D-57`).

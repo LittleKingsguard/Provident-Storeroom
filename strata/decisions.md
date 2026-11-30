@@ -9785,5 +9785,35 @@ handoff `strata/records/fr1-wasm-bindings-handoff-2026-11-29.md`. **STATUS:** `A
    artefact, the recovery `release.md` names for a failure before the main package; **the package bytes are the same as the first attempt, and the test fix is the
    only difference.**
 
-**TERMS: the version (`2.1.1`) · the version sites (`15`) · the answer's shape (plain data object) · the class test moved (`0`) · the store statuses minted (`0`) · the
-tags moved (`1`, before any public artefact) · the artefacts published (`0`).**
+**TERMS: the version (`2.1.1`) · the version sites (`15`) · the answer's shape (plain data object) · the class test moved (`0`) · the store statuses minted (`0`) ·
+the tags moved (`1`, before any public artefact) · the artefacts published (`0`).**
+
+---
+
+### `D-208` — `AN-1` IS A PATCH AT `2.1.2`: THE ALL-SYNCHRONOUS DELIVERY CARRIES ITS RETURNED VALUES WITHOUT A PROMISE
+
+**DATE:** 2026-11-30. **BRANCH:** `main`. **SOURCE:** the downstream handoff `strata/records/an1-storeroom-sync-return-handoff-2026-11-30.md` (`AN-1`), read with
+`D-149` item 2 and `D-150` items 1–2. **STATUS:** `ACTIVE`.
+
+1. **THE FINDING IS REAL AND THE RULING IS `(i)`, PUBLISH THE SYNC VALUE.** `deliver` collected every body's return, but `settle` answered `null` when no body
+   suspended and `settledAnswer` therefore installed nothing; **the all-synchronous arm answered the frozen empty map even where a body had returned a value, and
+   the same body's value was carried as soon as an unrelated sibling suspended.** **The datum was set-scoped; `D-149` item 2 says one entry per listener that
+   RETURNED A VALUE.** **The code was measured at the handoff's three rows**: one sync returner `{}`, one async returner `{h: value}`, and both `{sync, async}`.
+2. **THE FIX SPLITS `deliver`'S TWO FORMER `null` ARMS.** The no-settlement arm (`settlement` falsy — creation, the four registration instants and the
+   reversal's legs) still answers `null`. **The settlement arm with no thenable now answers `syncSettle(invoked)`** — a plain settled-outcome object whose
+   returns are marked fulfilled — and the write/delete tails install it through `settledAnswerSync` with **no `Promise` and no `await`**. **`PIN-6` is kept:**
+   the write's or delete's answer remains a record, and `bodyFailures` remains the frozen empty map on that arm.
+3. **ONE INSTALLER, TWO ENTRANCES.** `settledAnswer` awaits the settle and enters `installSettled`; `settledAnswerSync` enters it directly. **The value map and
+   the failure map are installed by the same device on both arms**, and `returnedValues` still uses the one frozen empty constant where no body returned.
+4. **THE NO-RECEIPT INSTANTS AND THE AWAITED ARM ARE UNMOVED**, and the save arm's composed settle still resolves into the same installer. **`Listener`'s
+   `void` type is kept**: a value-returning function is assignable to it, the package is the reader, and the runtime datum is declared at `returnedValues` rather
+   than by widening the position. **No public member, status or record shape moves.**
+5. **THE CELLS.** `RV-8` drives the sync returner, the same body beside a suspending sibling, and a synchronous delete; **`RV-4`'s empty-arm control still
+   passes**, `returnedValues`' census is unmoved, and the new cell is the measurement the handoff asked for.
+
+**THE CLASS IS A PATCH — `2.1.2` — BECAUSE THE DECLARED DATUM WAS INCOMPLETE ON ONE ARM AND NO MEMBER IS ADDED OR NARROWED.** **Fifteen version sites move
+together**; **`2.1.1` was never public** (its staged artefacts are superseded by this patch and should be rejected rather than approved); **no tag is cut and no
+artefact is published by this pass.**
+
+**TERMS: the version (`2.1.2`) · the version sites (`15`) · the former `null` arms split (`2` → no-receipt `null` + sync settle) · the promises built on the
+all-synchronous arm (`0`) · the public members added (`0`) · the tags cut (`0`) · the artefacts published (`0`).**
