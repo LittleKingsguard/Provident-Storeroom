@@ -1700,9 +1700,10 @@ export function storeCreate(cfg: StoreConfig): StoreInstance;
  * `scripts/emit-declarations.mjs` READS** — at this file's two-space marker depth, like the `filePath` and `factory`
  * regions — and **the WASM arm's emission replaces the Node comment with `export function initSync(input: unknown):
  * unknown;` while the Node arm keeps the comment and every other byte.** **The return is `unknown` on purpose**: the
- * package knows it answers the glue namespace, but the shape of that namespace is the glue's and not this declaration's,
- * and the runtime is what validates the first position `storeCreate` then reads (`D-203` item 2's own reading of a
- * host-supplied module).
+ * package knows it answers **a plain data object of the glue namespace's exports** (`D-207` / AN-47 / 2.1.1 — the
+ * own-data copy a bundled host can pass back unchanged), but the shape of that object is the glue's and not this
+ * declaration's, and the runtime is what validates the first position `storeCreate` then reads (`D-203` item 2's own
+ * reading of a host-supplied module).
  */
   // ⟦realm:bindings:begin⟧
 // THE NODE ARM HAS NO BINDINGS STEP: the WebAssembly arm's declaration replaces this line with `initSync`.

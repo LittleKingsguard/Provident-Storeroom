@@ -340,3 +340,43 @@ the WASM arm and owed on Node, and the two test files that reach `withAddon` thr
 
 **THE ONE ACT LEFT IS THE ARCHITECT'S TAG.** `scripts/publish.sh --tag 2.1.0 --yes` prints the three tag lines and runs none of them (`release.md §4.1`); **no tag is
 cut, no artefact is published, packed, installed or attested by this pass**, and the cut-state is not a document's to state (`D-57`).
+
+---
+
+## §14 · The ledger as it stands, `2026-11-29` — `2.1.1` is prepared, and the bundled-host defect is closed
+
+**THE CLASS IS A PATCH — `2.1.1` — AND ITS SOURCE IS `AN-47`, THE DOWNSTREAM HANDOFF OF 2026-11-29.** **`initSync` answered the glue module namespace; a native
+namespace's exports are own data properties, but esbuild's `__export` makes them own accessors, and `isBindings` is own-data-only by `D-35`.** **So a bundled host
+passed the package's own answer back and `storeCreate` refused it as *"a Proxy"*.** **`D-207` fixes the answer, not the gate**: `initSync` returns
+`Object.fromEntries(Object.entries(GLUE))`, the same functions as own data members, so the caller passes it back unchanged. **The raw `InitOutput` is still refused
+by name, and `storeCreate` and the declaration do not move.**
+
+| the leg | the reading |
+|---|---|
+| `npm test` | **`1402` / `1402` / `0`**, **`0` skipped** |
+| `npm run typecheck` | **`0`** |
+| `cargo test` | **`690` passed / `0` failed** across twenty-three `test result: ok` lines |
+| `cargo check --target wasm32-unknown-unknown` | **`0 errors`** |
+| `npm run build` | **`0`**; the Node artefact re-stamped **`2.1.1`** |
+| `node scripts/build-wasm-package.mjs` | **`exit 0`**; `@auspicion/provident-storeroom-js-wasm @ 2.1.1` staged |
+| **the WASM arm's cells** | **`10` / `10`**, `CW-11` now reading own data descriptors |
+| **the esbuild reproduction** | **the bundled consumer constructs, writes and reads** — `2.1.0` refused it with the Proxy spelling |
+| `realm-declaration` | **`3` / `3`**, the third region walked |
+| **`npm run greens`** | **`CHAIN COMPLETE — 11 discovered runner(s), every one exit 0`** (live `103` / `103`) |
+| **the installed battery** (packed, clean install) | **`EXIT 0`** — `14 PASS` · `1 LAYER-LIMIT` · `0 FAIL`; `provident-storeroom-2.1.1.tgz` |
+| **`publish.sh --figures`** | **`ok`** — three shipped documents, three version lines, all `2.1.1` |
+| **`publish.sh --cut-claims`** | **`ok`** — accepted 84, **refused 0**, **stale 0** |
+
+**WHAT SHIPS.** **Seven artefacts at `2.1.1`**, with the `wasm` job beside the matrix and `main` last. **`RELEASE-NOTES.md` §2.1.1** declares the patch, the defect,
+the own-data answer and the fifteen version sites; **the guide's §13.1 says the answer is a plain data object and a bundled host needs no copy**; both landings are
+byte-identical to their authored homes.
+
+**WHAT DOES NOT MOVE**: the store's fifteen members · the arm's nineteen glue entries · every status and message · the closed fail set · the Node package's one
+`storeCreate`, one `exports` arm and one declaration · `storeCreate(bindings, cfg)` · `isBindings` and its `D-35` no-accessor rule · and every consumer already
+passing the bindings object.
+
+**THE RESIDUALS §3 NAMED STAND UNCHANGED** — the `STORE_RETIREMENT` finalizer's arm work, the `structuredClone` probe's measured cost, `O-3`/`SS-9`/`O-8` moot on
+the WASM arm and owed on Node, and the two test files that reach `withAddon` through `artefact.mjs`'s re-export.
+
+**THE ONE ACT LEFT IS THE ARCHITECT'S TAG.** **No tag is cut, no artefact is published, packed, installed or attested by this pass**, and the cut-state is not a
+document's to state (`D-57`).

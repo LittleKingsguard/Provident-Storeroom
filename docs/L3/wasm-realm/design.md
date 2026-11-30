@@ -37,6 +37,11 @@ answers **the glue module's namespace**, so no consumer names `node_modules/.../
 that answer at its first position. **It is a wrapper and not a re-export**: the glue's `initSync` returns the raw wasm exports, which is the object `storeCreate` now refuses
 by name. **The sentence above that read *"closed at one member per build"* is the NODE arm's and the pre-`2.1.0` reading of this one; it is read through this clause.**
 
+**⟶ AND THE ANSWER MOVES FROM THE NAMESPACE TO A PLAIN DATA OBJECT FROM `2.1.1` — `D-207`, `AN-47` (2026-11-29).** **A native ESM namespace's exports are own
+data properties, but a bundled host's are not**: esbuild's `__export` defines them as own **accessors**, and the package's own-data class test (`D-35`) refused the
+package's own answer in the renderer's bundle. **So `initSync` now returns `Object.fromEntries(Object.entries(GLUE))` — the same functions, as own data members —
+and the caller passes that object back unchanged.** The factory and the declaration move no byte; the raw `InitOutput` is still refused by name.
+
 `lib.rs` gains a target split the plan did not name: `crossing` stays `pub` and realm-pure; `facade`/`codec` are `#[cfg(not(target_arch = "wasm32"))]`; `wasm` is `#[cfg(target_arch = "wasm32")]`. **`crossing.rs` and `create_with_inputs` are byte-unmoved**; only `codec.rs`'s accessors are re-authored (§4). **The factory returns what `storeCreate` returns today** — fifteen own members, the same `Object.keys` census, the same non-enumerable row carrying an opaque handle. **The injection changes no entry:** the addon's `storeCreate` keeps one wire position and a `u32` answer on both arms.
 
 ## §3 · The refusal through the glue — **and the one figure `D-155` gets wrong**

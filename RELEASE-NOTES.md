@@ -16,7 +16,7 @@ claims to be installable.**
 
 **⟶ AND THE CUT-STATE IS DROPPED FROM THIS FILE, 2026-10-28 — `D-57`, THE ARCHITECT VERBATIM: *"Drop the cut-state."*** `RCA-8(g)` ANNOTATE-BESIDE: **the title line and every dated paragraph of this file stand BYTE-FOR-BYTE as the reading of their own date, THIS clause is the one that reads them, and not one byte is deleted.** **THE REASON IS STRUCTURAL AND IT WAS MEASURED THREE TIMES: A SHIPPED DOCUMENT IS SEALED BEFORE THE TAG THAT MAKES ITS CUT-STATE TRUE**, so every release packed before its tag ships a document denying itself, and a guard running in that release's own preflight can only ever confirm *"not cut"* — `1.2.0` shipped *"NOT CUT"*, `1.3.0` shipped *"`v1.3.0` DOES NOT EXIST"*, and this file's own head was stale within minutes of the tag that falsified it. **SO EVERY SENTENCE BELOW THAT CLAIMS WHETHER SOME VERSION IS OR IS NOT CUT — *"PREPARED — NOT CUT"*, *"no `v1.3.0`"*, *"nothing in this section is cut"*, *"the release is not cut"*, *"what is installed today is still `1.1.0`"*, and each reading printed beside them — IS READ THROUGH THIS CLAUSE: the cut-state is not a document's to state.** **WHAT SURVIVES IS THE ONE FIGURE A SHIPPED DOCUMENT CAN BE RIGHT ABOUT, AND IT IS GENERATED FROM THE MANIFEST AND ASSERTED BY THE PREFLIGHT:**
 
-PUBLISH-NOTES-VERSION-LINE: THE VERSION THIS CHANGE LIST DESCRIBES IS `2.1.0`.
+PUBLISH-NOTES-VERSION-LINE: THE VERSION THIS CHANGE LIST DESCRIBES IS `2.1.1`.
 
 **AND THE TAG SET SURVIVES AS A RECORD OF RELEASES — PAST TENSE, A LIST OF WHAT HAS BEEN CUT, NEVER A CLAIM ABOUT THE CURRENT ONE** (the record stands in `§1.4.0` below — the section this file's head called `§main` until it was re-cut to name the version it prepares, 2026-10-28 — beside the section for the tree this file describes). (`D-57`; `DEF-AC` (b) — `scripts/publish.sh --figures` generates that line from `bindings/js/package.json`'s `version` and refuses on any disagreement, in this file, in `bindings/js/README.md` and in the shipped guide: three documents, three version lines, one generator, one assertion.)
 
@@ -52,6 +52,35 @@ RELEASE-NOTES.md`.**
 `version`, its FIVE exact `optionalDependencies` pins, and the FIVE `platforms/*/package.json` versions. **The
 artefact is stamped from the manifest by `bindings/js/build.rs`, so `version()` answers `1.1.0`** and that is
 the value to assert against, not the crate's own `Cargo.toml` version.
+
+---
+
+## §2.1.1 · a PATCH — the bindings answer is own-data: `initSync` returns a plain object a bundled host can pass back, and the package no longer refuses its own answer
+
+**THE VERSION IS `2.1.1` AND ITS CLASS IS A PATCH — `D-207`, answering `AN-47`, the downstream handoff of 2026-11-29.** **THE ARTEFACT THAT MOVES IS
+`@auspicion/provident-storeroom-js-wasm`, THE SIXTH PACKAGE; THE NODE PACKAGE'S PUBLIC SURFACE AND EVERY OTHER RUNTIME BYTE ARE UNMOVED.**
+
+**THE DEFECT.** `FR-1`'s `initSync(input)` answered the glue **module namespace**. A native ESM namespace's exports are own **data** properties, so the Node host
+passed. **A BUNDLED HOST'S ARE NOT**: esbuild's `__export` defines them as own **accessors**, and the package's `ownMember` is own-data-only by `D-35`. So the
+renderer's bundle called the package's own `initSync`, handed its answer straight to `storeCreate`, and was refused with *"the injected bindings are a Proxy"* —
+a failure specific to the host the second store runs in. **The raw `InitOutput` was still refused correctly; the package was refusing the wrong object.**
+
+1. **`initSync` ANSWERS A PLAIN DATA OBJECT.** It calls the glue's initialization, then returns `Object.fromEntries(Object.entries(GLUE))`: the same exports,
+   read once and landed as own data members. **A bundled host passes that object back unchanged**; no caller-side copy, no weakened class test.
+2. **`isBindings` DOES NOT MOVE.** It still requires both own data callables, `storeCreate` and `initSync`; `D-35`'s no-accessor rule stands. **The defect is
+   fixed at the answer, not at the gate** — the package now produces the shape its own gate requires.
+3. **THE RAW `InitOutput` IS STILL REFUSED BY NAME** at construction, in `PAR-JS-12`'s `TypeError` with no `status`, before any verb. Its message now names
+   *"the bindings object this package's initSync answers"*.
+4. **THE DECLARATION DOES NOT MOVE**: the arm still emits `export function initSync(input: unknown): unknown;`; the return is still `unknown` because the
+   object's shape is the glue's and the runtime validates it.
+5. **THE GUIDE AND THE CELLS MOVE.** §13.1 says the answer is a plain data object and needs no bundled-host copy; `CW-11` asserts own data descriptors for
+   `storeCreate`, `initSync`, `read` and `write`, and the raw-output refusal stays. **The esbuild reproduction was re-driven after the fix: the bundled consumer
+   constructs, writes and reads, where `2.1.0` refused it.**
+
+**WHAT DOES NOT MOVE**: the store's fifteen members · the arm's nineteen glue entries · every status and message · the Node package's one `storeCreate`, one
+`exports` arm and one declaration · `storeCreate(bindings, cfg)` · and every consumer that already passes the bindings object. **THE VERSION IS `2.1.1` AT
+FIFTEEN SITES, MOVING TOGETHER** (the main manifest, its five exact pins, the six platform manifests, and the three generated version lines); the artefact is
+stamped from the manifest, so `version()` answers `2.1.1`. **AND THIS RELEASE DESCRIBES `2.1.1` AND CLAIMS NO TAG** (`D-57`).
 
 ---
 

@@ -368,7 +368,8 @@ test('CW-6 · C-W6 — the module exports the nineteen declared entries, and `co
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────
-// **`CW-11` · THE BINDINGS STEP AND THE RAW `InitOutput` REFUSAL — `D-206` / FR-1 / 2.1.0**
+// **`CW-11` · THE BINDINGS STEP, ITS PLAIN-DATA ANSWER, AND THE RAW `InitOutput` REFUSAL — `D-206` / FR-1 / 2.1.0,
+// RE-CUT BY `D-207` / AN-47 / 2.1.1**
 //
 // **THE CONSUMER'S ROUTE IS THE ONE THIS CELL DRIVES**: the arm's own `initSync` takes the host's module or bytes and
 // answers the glue NAMESPACE, and the factory takes that answer at its first position. **THE GLUE FILE IS NOT NAMED
@@ -379,15 +380,25 @@ test('CW-6 · C-W6 — the module exports the nineteen declared entries, and `co
 // `D-157` item 3 fixed, with a message that names it. **A refusal at the first verb would be the bug this release
 // closes; a refusal that calls it *"a Proxy"* would be the `structuredClone` probe's false positive.**
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────
-test('CW-11 · D-206 / FR-1 — the entry exposes `initSync`, its answer constructs a store, and the raw `initSync` output is refused at construction', async () => {
+test('CW-11 · D-206 / FR-1 and D-207 / AN-47 — the entry exposes `initSync`, its plain-data answer constructs a store, and the raw `initSync` output is refused at construction', async () => {
   const { glue, initSync, storeCreate } = await arm();
   assert.equal(typeof initSync, 'function',
     'the arm\'s entry exposes the bindings step the host reaches through the package name');
 
   const bindings = initSync({ module: new WebAssembly.Module(readFileSync(MODULE)) });
-  assert.equal(bindings, glue,
-    'and its answer IS the glue module namespace — the object the dispatch table\'s value-taking wrappers stand on — '
-    + 'not the raw exports object the glue\'s own `initSync` returns');
+  // **`D-207` / AN-47 — THE ANSWER IS A PLAIN DATA OBJECT, NOT THE NAMESPACE ITSELF.** A native ESM namespace's
+  // exports are own data members, but esbuild's `__export` makes them own accessors; `ownMember` is own-data-only by
+  // `D-35`, so the wrapper copies each export to a data member and the bundled host can pass the answer back.
+  assert.notEqual(bindings, glue,
+    'the answer is a fresh plain object of the namespace\'s exports, so a bundler\'s accessor-shaped namespace is '
+    + 'never the object `storeCreate` reads');
+  for (const name of ['storeCreate', 'initSync', 'read', 'write']) {
+    const descriptor = Object.getOwnPropertyDescriptor(bindings, name);
+    assert.notEqual(descriptor, undefined, 'the answer carries an own ' + name);
+    assert.equal(Object.hasOwn(descriptor, 'value'), true,
+      'and ' + name + ' is an own DATA member, never an accessor: ' + JSON.stringify(descriptor));
+    assert.equal(typeof descriptor.value, 'function', 'and a callable: ' + name);
+  }
 
   const store = storeCreate(bindings, { journalLength: 8, listeners: [] });
   assert.equal(store.write(['p'], 'mem', { a: 1 }).op.kind, 'write',
@@ -400,7 +411,7 @@ test('CW-11 · D-206 / FR-1 — the entry exposes `initSync`, its answer constru
   assert.equal(typeof raw.storeCreate, 'function',
     'the raw object carries the callable `storeCreate` the old `isBindings` test admitted');
   assert.equal(Object.hasOwn(raw, 'initSync'), false,
-    'and it carries no `initSync` — the one member that tells the raw exports from the glue namespace');
+    'and it carries no `initSync` — the one member that tells the raw exports from the bindings object');
 
   const refused = attempt(() => storeCreate(raw, { journalLength: 8, listeners: [] }));
   assert.equal(refused.ok, false, 'so a construction handed it must refuse');

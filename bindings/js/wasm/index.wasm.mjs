@@ -58,13 +58,14 @@
 // **⟶ THE FIRST MOVES ON 2026-11-29 — `D-206` / FR-1 / 2.1.0.** **This entry still instantiates nothing at its own
 // evaluation**, but it now EXPOSES `initSync(input)`, which performs the glue's synchronous initialization on the
 // HOST's input; **the host still supplies the bytes or the compiled module**, and the entry still calls functions on
-// the namespace it answers. **AND THE SECOND IS UNMOVED**: **it has no `version` read**, because there is no
+// the bindings it answers. **AND THE SECOND IS UNMOVED**: **it has no `version` read**, because there is no
 // `package.json` on this arm to compare against, so the load path's mismatch arm is unreachable here by construction
 // and not by a guard.
 import * as KERNEL from '../src/constraint-kernel.mjs';
 // **⟶ AND THE GLUE IS THE ENTRY'S OWN STATIC IMPORT FROM 2026-11-29 — `D-206` / FR-1 / 2.1.0.** The host still
 // supplies the bytes or the `WebAssembly.Module`; what moved is that the package's own `initSync` performs the
-// synchronous initialization and answers the glue NAMESPACE, so no consumer names `storeroom_js_binding.js`.
+// synchronous initialization and answers a plain data object of the glue namespace's exports, so no consumer names
+// `storeroom_js_binding.js`.
 import * as GLUE from './storeroom_js_binding.js';
 import { installAddon } from '../src/entry/addon-slot.mjs';
 import { installKernelResolver } from '../src/entry/kernel-loader.mjs';
@@ -140,21 +141,28 @@ export function storeCreate(bindings, cfg) {
   return storeCreateInstance(cfg);
 }
 
-/// **THE BINDINGS STEP — `D-206` / FR-1 / 2.1.0.** **THE HOST SUPPLIES THE MODULE; THE PACKAGE ANSWERS THE
-/// NAMESPACE.** `input` is the bytes, a compiled `WebAssembly.Module`, or a `{ module }` carrier — the domain
-/// the glue's own `initSync` accepts — and the answer is **the glue module's namespace**, which is the first
+/// **THE BINDINGS STEP — `D-206` / FR-1 / 2.1.0, RE-SPELLED AT ITS ANSWER BY `D-207` / AN-47 / 2.1.1.** **THE
+/// HOST SUPPLIES THE MODULE; THE PACKAGE ANSWERS A PLAIN DATA OBJECT OF THE BINDINGS.** `input` is the bytes, a
+/// compiled `WebAssembly.Module`, or a `{ module }` carrier — the domain the glue's own `initSync` accepts — and
+/// the answer is **a plain object whose own members are the glue namespace's exports**, which is the first
 /// position `storeCreate` takes.
 ///
 /// **IT IS A WRAPPER AND NOT A RE-EXPORT, AND THE DIFFERENCE IS THE WHOLE OF THE BUG THIS STEP CLOSES**:
 /// wasm-bindgen's `initSync` returns the **raw wasm exports** (`__wbg_finalize_init` answers `wasm`), which is
-/// the object `storeCreate` now refuses by name. The module namespace is what carries the value-taking
-/// wrappers, so this function calls `initSync` for its effect and answers `GLUE`.
+/// the object `storeCreate` refuses by name. The module namespace is what carries the value-taking wrappers, so
+/// this function calls `initSync` for its effect and answers the namespace's members as data.
+///
+/// **AND THE COPY IS THE SECOND HALF — `AN-47`.** **A NATIVE ESM NAMESPACE'S EXPORTS ARE OWN DATA PROPERTIES, BUT
+/// ESBUILD'S `__export` HELPER DEFINES THEM AS OWN ACCESSORS**, and the package's class test is own-data-only by
+/// `D-35`. Returning the namespace itself therefore made the package refuse its own surface's answer in a bundled
+/// host. **`Object.entries` reads each export once and `Object.fromEntries` lands it as an own data member**, so the
+/// answer the caller passes back is the same functions the native host passes and no caller-side copy is needed.
 ///
 /// **IT LOADS NOTHING AND FETCHES NOTHING**: the host's input is the only source of bytes, the synchronous
 /// `initSync` performs the instantiation the host asked for, and this entry's graph still carries no `node:`
 /// specifier and no top-level `await`. **A SECOND CALL IS THE GLUE'S OWN IDEMPOTENT ONE**: `initSync` answers the
-/// module it already initialized, and this function still answers the namespace.
+/// module it already initialized, and this function still answers a fresh plain object of its exports.
 export function initSync(input) {
   GLUE.initSync(input);
-  return GLUE;
+  return Object.fromEntries(Object.entries(GLUE));
 }

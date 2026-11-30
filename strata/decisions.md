@@ -9756,3 +9756,28 @@ handoff `strata/records/fr1-wasm-bindings-handoff-2026-11-29.md`. **STATUS:** `A
 
 **TERMS: the value-level names on the arm (`2`) · the version sites (`15`) · the declaration regions (`3`) · the raw-output refusals (`1`) · the store statuses minted
 (`0`) · the code deep-imports a consumer still needs (`0`) · the tags cut (`0`) · the artefacts published (`0`).**
+
+---
+
+### `D-207` — `AN-47` IS A PATCH AT `2.1.1`: THE BINDINGS ANSWER IS A PLAIN DATA OBJECT, SO A BUNDLED HOST CAN PASS IT BACK
+
+**DATE:** 2026-11-29. **BRANCH:** `main`. **HEAD:** `a1e81f8`. **SOURCE:** the downstream handoff `strata/records/an47-wasm-namespace-handoff-2026-11-29.md`
+(`AN-47`; `D-343`), read as the first follow-up to `FR-1`. **STATUS:** `ACTIVE`.
+
+1. **THE DEFECT IS REAL AND IS FIXED AT THE ANSWER, NOT AT THE CLASS TEST.** `FR-1`'s `initSync` answered the glue **module namespace**; a native ESM namespace's
+   exports are own data properties, but **esbuild's `__export` helper defines them as own accessors**, and `ownMember` is own-data-only by `D-35`. So a bundled host
+   passed the package's own answer back and `storeCreate` refused it as *"a Proxy"*. **`bindings/js/wasm/index.wasm.mjs`'s `initSync` now returns
+   `Object.fromEntries(Object.entries(GLUE))`** — the same functions, read once and landed as own data members. **`isBindings` does not move**: it still requires
+   both own data callables (`storeCreate`, `initSync`), and the package now produces the shape its own gate requires. **A caller-side copy is not the fix.**
+2. **THE RAW `InitOutput` IS STILL REFUSED BY NAME.** `isRawInitOutput` and its branch are unmoved; the dedicated message now names *"the bindings object this
+   package's initSync answers"*. **`storeCreate(bindings, cfg)` and the declaration are byte-unmoved**; `initSync`'s declared return stays `unknown` because the
+   object's shape is the glue's and the runtime validates it.
+3. **THE GUIDE AND THE CELLS MOVE.** §13.1 and the README say the answer is a plain data object and that a bundled host needs no copy; `CW-11` re-cuts its identity
+   assertion to own **data** descriptors for `storeCreate`, `initSync`, `read` and `write`, and keeps the raw-output refusal. **The esbuild reproduction was re-driven
+   after the fix**: the bundled consumer constructs, writes and reads, where `2.1.0` refused it with the Proxy spelling.
+4. **THE CLASS IS A PATCH — `2.1.1` — BY `D-203`'S PRECEDENT**: the form being replaced **could not construct in the bundled host at all**, and no published
+   declaration member is removed or narrowed. **Fifteen version sites move together**; **both landings are re-staged byte-for-byte**; **no tag is cut and no artefact
+   is published by this pass**.
+
+**TERMS: the version (`2.1.1`) · the version sites (`15`) · the answer's shape (plain data object) · the class test moved (`0`) · the store statuses minted (`0`) · the
+tags cut (`0`) · the artefacts published (`0`).**

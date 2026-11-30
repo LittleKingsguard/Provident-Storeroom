@@ -145,9 +145,10 @@ const REGIONS = [
     // does not export.
     nodeBody: '// THE NODE ARM HAS NO BINDINGS STEP: the WebAssembly arm\'s declaration replaces this line with `initSync`.\n',
     // **THE RETURN IS `unknown` FOR THE SAME REASON THE FACTORY'S FIRST POSITION IS** (`D-203` item 2): the package
-    // knows it answers the glue namespace, but that namespace's shape is the glue's and not this declaration's, and
-    // the runtime is what validates whatever `storeCreate` then reads. **`input` IS `unknown` BECAUSE IT IS THE HOST'S
-    // MODULE OR BYTES**, the domain the glue's own `initSync` accepts.
+    // knows it answers a plain data object of the glue namespace's exports (`D-207` / AN-47 / 2.1.1), but that object's
+    // shape is the glue's and not this declaration's, and the runtime is what validates whatever `storeCreate` then
+    // reads. **`input` IS `unknown` BECAUSE IT IS THE HOST'S MODULE OR BYTES**, the domain the glue's own `initSync`
+    // accepts.
     wasmBody: 'export function initSync(input: unknown): unknown;\n',
   },
 ];
