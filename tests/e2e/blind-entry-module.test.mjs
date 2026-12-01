@@ -418,8 +418,8 @@ test('entry-module · index.d.ts `StoreRefusal` and `LogEntry` · the failure fo
   'and it must print the shape at FIVE members, `seq` absent (`D-65`, 2026-10-28)');
 });
 
-test('entry-module · index.d.ts `WriteRecord` · `DeleteRecord` · `RollbackRecord` · the three verb records a consumer reads: three members on the write and the reversal, SIX on the delete — its `op` beside the three, its `discarded` witness and its `commit` record — and `undoneOps` is the LIST of the ids the reversal undid', () => {
-  assert.deepEqual(membersOf('WriteRecord').map((m) => m.name), ['op', 'watched', 'triggered']);
+test('entry-module · index.d.ts `WriteRecord` · `DeleteRecord` · `RollbackRecord` · the three verb records a consumer reads: SEVEN members on the write and the reversal, NINE on the delete — the three, the op/commit/witness family, the two delivery reads and the log — and `undoneOps` is the LIST of the ids the reversal undid', () => {
+  assert.deepEqual(membersOf('WriteRecord').map((m) => m.name), ['op', 'watched', 'triggered', 'discarded', 'log', 'bodyFailures', 'returnedValues']);
   // ⟶ **`D-43` ITEM 3 (`strata/decisions.md`, verbatim: *"Delete should be journaled and reversible"*): THE
   // DELETE RECORD GAINS `op`, THE MEMBER `WriteRecord` CARRIES AT THE SAME NAME** — one spelling for "the op
   // this act landed", so `rollback(record.op.opId)` reverses the delete. The fourteen instance members and
@@ -438,8 +438,8 @@ test('entry-module · index.d.ts `WriteRecord` · `DeleteRecord` · `RollbackRec
   // property, so the receipt's ENUMERABLE four are still the ones every census of a receipt reads
   // (`index.d.ts` `DeleteRecord.commit`). **THE ROW'S SUBJECT IS UNMOVED**: the declared member set is the one
   // `index.d.ts` declares, and it gained this third member on that build.
-  assert.deepEqual(membersOf('DeleteRecord').map((m) => m.name), ['address', 'tiers', 'triggered', 'op', 'commit', 'discarded']);
-  assert.deepEqual(membersOf('RollbackRecord').map((m) => m.name), ['opId', 'undoneOps', 'restoredTo']);
+  assert.deepEqual(membersOf('DeleteRecord').map((m) => m.name), ['address', 'tiers', 'triggered', 'op', 'commit', 'discarded', 'log', 'bodyFailures', 'returnedValues']);
+  assert.deepEqual(membersOf('RollbackRecord').map((m) => m.name), ['opId', 'undoneOps', 'restoredTo', 'discarded', 'log', 'bodyFailures', 'returnedValues']);
   assert.match(DECLARATION, /readonly undoneOps: readonly string\[\];/);
 });
 

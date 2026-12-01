@@ -9817,3 +9817,30 @@ artefact is published by this pass.**
 
 **TERMS: the version (`2.1.2`) · the version sites (`15`) · the former `null` arms split (`2` → no-receipt `null` + sync settle) · the promises built on the
 all-synchronous arm (`0`) · the public members added (`0`) · the tags cut (`0`) · the artefacts published (`0`).**
+
+---
+
+### `D-209` — `AN-49` IS A MINOR AT `2.2.0`: THE RECEIPT’S RUNTIME MEMBERS BECOME TYPED LINES, AND NO RUNTIME BYTE MOVES
+
+**DATE:** 2026-11-30. **BRANCH:** `main`. **SOURCE:** the downstream handoff `strata/records/an49-storeroom-typed-receipt-members-handoff-2026-11-30.md`
+(`AN-49`). **STATUS:** `ACTIVE`.
+
+1. **THE FINDING IS REAL AND THE INVENTORY IS WIDER THAN THE HANDOFF’S SIX.** The runtime carries **eleven** members across the three receipts that the `.d.ts`
+   did not type: `WriteRecord` — `discarded`, `log`, `bodyFailures`, `returnedValues` (4) · `DeleteRecord` — `log`, `bodyFailures`, `returnedValues` (3) ·
+   `RollbackRecord` — `discarded`, `log`, `bodyFailures`, `returnedValues` (4). **The handoff’s table named six**; it omitted `RollbackRecord.discarded` (which its
+   own prose declares) and the two delivery reads on `DeleteRecord` and `RollbackRecord` (which the runtime carries and the guide names). **This row types all
+   eleven; a six-member pass would leave the same finding open on two records.**
+2. **THE SHAPES ARE THE PROSE’S**: `discarded` is `readonly { opId: string | null; addresses: readonly Address[] }[]` · `log` is `readonly LogEntry[]` ·
+   `bodyFailures` is `Readonly<Record<Handle, { status: 'ListenerBodyRejected'; message: string; address: Address }>>` · `returnedValues` is
+   `Readonly<Record<Handle, unknown>>`. **They are inline and mint no new declared type**, so the `DECLARED_TYPE_NAMES` census is unmoved.
+3. **THE RUNTIME DOES NOT MOVE.** All eleven stay non-enumerable own accessors; `Object.keys(write(...))` is still the three enumerable members, the delete’s
+   four and the reversal’s three are unmoved, and `Object.getOwnPropertyNames` still reads seven / nine / seven. **`surface.test.mjs`’s runtime rows are the
+   control and take no byte.**
+4. **THE CENSUS MOVES WITH THE LINES.** `blind-entry-module.test.mjs`’s three declared-member rows become seven / nine / seven, and its title’s figures move with
+   them; `typecheck/consumer-fixture.ts` reads all eleven through the compiler with no cast. **The prose that declared the deferral stands byte-for-byte and is
+   read through the dated typed-line clause** (`RCA-8(g)` annotate-beside).
+5. **THE CLASS IS A MINOR — `2.2.0` — BY `PUB-DD-9`’S OWN ROW**: a member added to the declared surface is a `MINOR`, and this adds eleven. **The runtime and
+   every consumer on `2.1.2` are otherwise unaffected.** **Fifteen version sites move together**; **no tag is cut and no artefact is published by this pass.**
+
+**TERMS: the version (`2.2.0`) · the version sites (`15`) · the typed members added (`11`) · the runtime bytes moved (`0`) · the declared type names added (`0`) ·
+the tags cut (`0`) · the artefacts published (`0`).**

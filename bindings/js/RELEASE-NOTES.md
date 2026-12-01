@@ -16,7 +16,7 @@ claims to be installable.**
 
 **⟶ AND THE CUT-STATE IS DROPPED FROM THIS FILE, 2026-10-28 — `D-57`, THE ARCHITECT VERBATIM: *"Drop the cut-state."*** `RCA-8(g)` ANNOTATE-BESIDE: **the title line and every dated paragraph of this file stand BYTE-FOR-BYTE as the reading of their own date, THIS clause is the one that reads them, and not one byte is deleted.** **THE REASON IS STRUCTURAL AND IT WAS MEASURED THREE TIMES: A SHIPPED DOCUMENT IS SEALED BEFORE THE TAG THAT MAKES ITS CUT-STATE TRUE**, so every release packed before its tag ships a document denying itself, and a guard running in that release's own preflight can only ever confirm *"not cut"* — `1.2.0` shipped *"NOT CUT"*, `1.3.0` shipped *"`v1.3.0` DOES NOT EXIST"*, and this file's own head was stale within minutes of the tag that falsified it. **SO EVERY SENTENCE BELOW THAT CLAIMS WHETHER SOME VERSION IS OR IS NOT CUT — *"PREPARED — NOT CUT"*, *"no `v1.3.0`"*, *"nothing in this section is cut"*, *"the release is not cut"*, *"what is installed today is still `1.1.0`"*, and each reading printed beside them — IS READ THROUGH THIS CLAUSE: the cut-state is not a document's to state.** **WHAT SURVIVES IS THE ONE FIGURE A SHIPPED DOCUMENT CAN BE RIGHT ABOUT, AND IT IS GENERATED FROM THE MANIFEST AND ASSERTED BY THE PREFLIGHT:**
 
-PUBLISH-NOTES-VERSION-LINE: THE VERSION THIS CHANGE LIST DESCRIBES IS `2.1.2`.
+PUBLISH-NOTES-VERSION-LINE: THE VERSION THIS CHANGE LIST DESCRIBES IS `2.2.0`.
 
 **AND THE TAG SET SURVIVES AS A RECORD OF RELEASES — PAST TENSE, A LIST OF WHAT HAS BEEN CUT, NEVER A CLAIM ABOUT THE CURRENT ONE** (the record stands in `§1.4.0` below — the section this file's head called `§main` until it was re-cut to name the version it prepares, 2026-10-28 — beside the section for the tree this file describes). (`D-57`; `DEF-AC` (b) — `scripts/publish.sh --figures` generates that line from `bindings/js/package.json`'s `version` and refuses on any disagreement, in this file, in `bindings/js/README.md` and in the shipped guide: three documents, three version lines, one generator, one assertion.)
 
@@ -52,6 +52,39 @@ RELEASE-NOTES.md`.**
 `version`, its FIVE exact `optionalDependencies` pins, and the FIVE `platforms/*/package.json` versions. **The
 artefact is stamped from the manifest by `bindings/js/build.rs`, so `version()` answers `1.1.0`** and that is
 the value to assert against, not the crate's own `Cargo.toml` version.
+
+---
+
+## §2.2.0 · a MINOR — the receipt’s runtime members are typed: eleven members across `WriteRecord`, `DeleteRecord` and `RollbackRecord` become readable in the compiler, and no runtime byte moves
+
+**THE VERSION IS `2.2.0` AND ITS CLASS IS A MINOR — `D-209`, answering `AN-49`, the downstream handoff of 2026-11-30.** **THE ARTEFACT IS THE MAIN PACKAGE AND
+ITS SIX SIBLINGS AT THE SAME VERSION; THE DECLARATION GAINS MEMBERS AND THE RUNTIME IS UNMOVED.**
+
+**THE FINDING.** A passing receipt carries members that the `.d.ts` described only in prose — or, on two records, did not describe at all — so a TypeScript
+consumer could not read them without a cast. **The runtime was correct; the declaration was behind it.** The runtime’s own names on the three records are seven,
+nine and seven; the declaration carried three, six and three.
+
+**WHAT A CONSUMER ON `2.1.2` MEETS, AND WHAT THIS RELEASE CHANGES:**
+
+1. **`WriteRecord` GAINS FOUR TYPED MEMBERS** — `discarded`, `log`, `bodyFailures` and `returnedValues` — beside its `op`, `watched` and `triggered`.
+2. **`DeleteRecord` GAINS THREE TYPED MEMBERS** — `log`, `bodyFailures` and `returnedValues` — beside its `address`, `tiers`, `triggered`, `op`, `commit` and
+   `discarded`.
+3. **`RollbackRecord` GAINS FOUR TYPED MEMBERS** — `discarded`, `log`, `bodyFailures` and `returnedValues` — beside its `opId`, `undoneOps` and `restoredTo`.
+4. **THE SHAPES ARE THE PROSE’S OWN**: `discarded` is the `{ opId, addresses }[]` witness; `log` is `readonly LogEntry[]`; `bodyFailures` is the handle-keyed
+   map of `{ status: 'ListenerBodyRejected', message, address }`; `returnedValues` is the handle-keyed map of settled values.
+5. **THE RUNTIME DOES NOT MOVE.** All eleven are still non-enumerable own accessors; `Object.keys(write(...))` is still `['op','watched','triggered']`, the
+   delete’s enumerable four and the reversal’s three are unmoved, and every deep-equality over a receipt reads what it read before.
+6. **THE CENSUS MOVES WITH THE LINES.** `blind-entry-module.test.mjs`’s three declared-member rows are re-cut to seven / nine / seven; `surface.test.mjs`’s
+   runtime `Object.getOwnPropertyNames` rows stand unmoved as the control, and the consumer fixture reads the new members in the compiler.
+7. **THE PROSE STANDS BY REFERENCE.** The clauses that declared the deferral — and the “a future pass that owns the census owes it the typed line” sentence —
+   remain byte-for-byte and are read through the dated typed-line clause (`RCA-8(g)` annotate-beside).
+
+**WHAT DOES NOT MOVE**: every runtime member, shape, device, refusal, status and record answer · the module’s one value-level name · the instance’s fifteen own
+members · `Listener`’s `void` position and its `D-208` reading · the guide’s semantics (only the typed availability changes) · and every consumer already
+reading these members through a cast, which continues to compile.
+
+**THE VERSION IS `2.2.0` AT FIFTEEN SITES, MOVING TOGETHER**; the artefact is stamped from the manifest, so `version()` answers `2.2.0`. **AND THIS RELEASE
+DESCRIBES `2.2.0` AND CLAIMS NO TAG** (`D-57`).
 
 ---
 

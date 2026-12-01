@@ -916,7 +916,23 @@ export interface WriteRecord {
    * (`tests/e2e/blind-entry-module.test.mjs`'s `WriteRecord` cell and `tests/e2e/surface.test.mjs`) is outside this pass's
    * write scope, so a typed member would redden a green leg without moving the runtime at all. **The member is declared by
    * NAME, SHAPE and SEMANTICS here and carried at runtime.** **A future pass that owns the census owes it the typed line.**
+   *
+   * **⟶ AND THE FOUR TYPED LINES ARE ADDED FROM `2.2.0` — `D-209` / `AN-49`.** **The prose clauses above stand BYTE-FOR-BYTE and are read THROUGH this
+   * clause** (`RCA-8(g)` annotate-beside): the deferral they name is discharged here, and the census they said was outside the pass's scope moves with
+   * these lines in the same landing. **The runtime is UNMOVED**: all four are still non-enumerable own accessors, `Object.keys(write(...))` is still the
+   * three enumerable members `op` / `watched` / `triggered`, and `Object.getOwnPropertyNames` still reads seven.
    */
+  readonly discarded: readonly {
+    readonly opId: string | null;
+    readonly addresses: readonly Address[];
+  }[];
+  readonly log: readonly LogEntry[];
+  readonly bodyFailures: Readonly<Record<Handle, {
+    readonly status: 'ListenerBodyRejected';
+    readonly message: string;
+    readonly address: Address;
+  }>>;
+  readonly returnedValues: Readonly<Record<Handle, unknown>>;
 }
 
 /**
@@ -1070,7 +1086,18 @@ export interface DeleteRecord {
    * **A DOCBLOCK AND NOT A TYPED LINE, for the reason `discarded` above states**: the census that fixes this
    * record's member set is outside this pass's write scope. **A future pass that owns the census owes it the
    * typed line.**
+   *
+   * **⟶ AND THE THREE TYPED LINES ARE ADDED FROM `2.2.0` — `D-209` / `AN-49`.** **The prose above stands BYTE-FOR-BYTE and is read THROUGH this
+   * clause**; the runtime is unmoved. **`bodyFailures` and `returnedValues` are the WriteRecord members of the same names**, carried on this
+   * receipt because the delete's own delivered set installs them at the same build.
    */
+  readonly log: readonly LogEntry[];
+  readonly bodyFailures: Readonly<Record<Handle, {
+    readonly status: 'ListenerBodyRejected';
+    readonly message: string;
+    readonly address: Address;
+  }>>;
+  readonly returnedValues: Readonly<Record<Handle, unknown>>;
 }
 
 /**
@@ -1141,7 +1168,22 @@ export interface RollbackRecord {
    * reference** where `discarded` above must read live — the same shape, a different reason. **A DOCBLOCK AND
    * NOT A TYPED LINE** for the reason `discarded` states; a future pass that owns the census owes it the typed
    * line.
+   *
+   * **⟶ AND THE FOUR TYPED LINES ARE ADDED FROM `2.2.0` — `D-209` / `AN-49`.** **The two prose clauses above stand BYTE-FOR-BYTE and are read
+   * THROUGH this clause**; the runtime and both accessors are unmoved. **`bodyFailures` and `returnedValues` are the WriteRecord members of
+   * the same names**, carried on this record because the reversal's own delivered set installs them at the same build.
    */
+  readonly discarded: readonly {
+    readonly opId: string | null;
+    readonly addresses: readonly Address[];
+  }[];
+  readonly log: readonly LogEntry[];
+  readonly bodyFailures: Readonly<Record<Handle, {
+    readonly status: 'ListenerBodyRejected';
+    readonly message: string;
+    readonly address: Address;
+  }>>;
+  readonly returnedValues: Readonly<Record<Handle, unknown>>;
 }
 
 /**

@@ -95,6 +95,7 @@ import type {
   Handle,
   JournalOp,
   Listener,
+  LogEntry,
   RegistrationRepairContext,
   RepairContext,
   RepairOutcome,
@@ -205,16 +206,36 @@ const watched: readonly Address[] = written.watched;
 // `triggered` IS THE PAIR, NOT A BARE HANDLE (`contract.md §2.4` item 1;
 // `trigger-and-pair.md §1`): the pair REPLACES the handle list it supersedes.
 const writtenTriggered: readonly TriggerPair[] = written.triggered;
+// **⟶ THE FOUR RECEIPT MEMBERS ARE TYPED FROM `2.2.0` — `D-209` / `AN-49`.** The compiler reads them directly,
+// with no cast and no `Record<string, unknown>` narrowing.
+type ReceiptDiscarded = readonly { readonly opId: string | null; readonly addresses: readonly Address[] }[];
+type ReceiptFailures = Readonly<Record<Handle, {
+  readonly status: 'ListenerBodyRejected';
+  readonly message: string;
+  readonly address: Address;
+}>>;
+type ReceiptValues = Readonly<Record<Handle, unknown>>;
+const writtenDiscarded: ReceiptDiscarded = written.discarded;
+const writtenLog: readonly LogEntry[] = written.log;
+const writtenFailures: ReceiptFailures = written.bodyFailures;
+const writtenValues: ReceiptValues = written.returnedValues;
 
 const removed: DeleteRecord = store.delete(address, 'temp');
 const removedAddress: Address = removed.address;
 const removedTiers: readonly Tier[] = removed.tiers;
 const removedTriggered: readonly TriggerPair[] = removed.triggered;
+const removedLog: readonly LogEntry[] = removed.log;
+const removedFailures: ReceiptFailures = removed.bodyFailures;
+const removedValues: ReceiptValues = removed.returnedValues;
 
 const rolledBack: RollbackRecord = store.rollback(opId);
 const rolledBackOpId: string = rolledBack.opId;
 const undone: readonly string[] = rolledBack.undoneOps;
 const restoredTo: BaseState = rolledBack.restoredTo;
+const rolledBackDiscarded: ReceiptDiscarded = rolledBack.discarded;
+const rolledBackLog: readonly LogEntry[] = rolledBack.log;
+const rolledBackFailures: ReceiptFailures = rolledBack.bodyFailures;
+const rolledBackValues: ReceiptValues = rolledBack.returnedValues;
 const restoredPresent: boolean = restoredTo.present;
 const restoredValue: unknown = restoredTo.value;
 
