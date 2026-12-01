@@ -451,7 +451,7 @@ untracked and gitignored (`§4`). **No further tag, publish, pack, install or at
 
 ## §17 · The ledger as it stands, `2026-11-30` — `2.2.0` is prepared, and the receipt members are typed
 
-**THE CLASS IS A MINOR — `2.2.0` — AND ITS SOURCE IS `AN-49`, THE DOWNSTREAM TYPED-SURFACE HANDOFF OF 2026-11-30.** **Eleven runtime receipt members were
+**THE CLASS IS A MINOR — `2.2.0` — AND ITS SOURCE IS `AN-49`, THE DOWNSTREAM TYPED-SURFACE HANDOFF OF 2026-11-30.** **The landing is commit `91964fc`, pushed to `origin/main`; `scripts/publish.sh --check` passed on that clean, pushed tree.** **Eleven runtime receipt members were
 declared only by prose, or not at all: `WriteRecord`’s `discarded`, `log`, `bodyFailures` and `returnedValues`; `DeleteRecord`’s `log`, `bodyFailures` and
 `returnedValues`; and `RollbackRecord`’s `discarded`, `log`, `bodyFailures` and `returnedValues`.** **`D-209` types all eleven with the prose’s shapes; the
 runtime is unmoved and every runtime accessor keeps its device.**
@@ -471,6 +471,7 @@ runtime is unmoved and every runtime accessor keeps its device.**
 | **the installed battery** | **`EXIT 0`** — `14 PASS` · `1 LAYER-LIMIT` · `0 FAIL`; `provident-storeroom-2.2.0.tgz` |
 | **`publish.sh --figures`** | **`ok`** — three shipped documents, three version lines, all `2.2.0` |
 | **`publish.sh --cut-claims`** | **`ok`** — accepted 84, **refused 0**, **stale 0** |
+| **`publish.sh --check`** | **`EXIT 0`** — every leg green; the expected tag warning is *"tag(s) above do not match the manifest version `2.2.0`"*, because `v2.2.0` is the architect’s tag and is not cut |
 
 **WHAT SHIPS.** **Seven artefacts at `2.2.0`**, with the wasm job beside the matrix and the main package last. **`RELEASE-NOTES.md` §2.2.0** declares the minor, the
 eleven typed members and the fifteen version sites; the guide names the receipt members as typed, and both landings are byte-identical to their authored homes.
