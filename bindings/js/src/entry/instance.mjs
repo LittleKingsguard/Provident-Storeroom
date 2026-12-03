@@ -34,7 +34,7 @@
 // a reachability read of the WASM entry's transitive set rather than by this sentence.
 import { appendOwn, fail } from './refusal.mjs';
 import { withAddon, boundaryReject } from './addon-slot.mjs';
-import { VALUE_ARGUMENT_POSITION, accessorOrSymbolArm, arrayClass, classSpelling, extendedPath, hasLoneSurrogate, inDomainAddress, isAdmittedArray, isLawfulListenerElement, isPlainObjectValue, protoClass, shapeArmClass, targetSpelling, valueReject, valueTargetSpelling } from './class-decision.mjs';
+import { VALUE_ARGUMENT_POSITION, accessorOrSymbolArm, arrayClass, classSpelling, extendedPath, hasLoneSurrogate, inDomainAddress, isAdmittedArray, isLawfulListenerElement, isPlainObjectCarrier, isPlainObjectValue, protoClass, shapeArmClass, targetSpelling, valueReject, valueTargetSpelling } from './class-decision.mjs';
 import { encodeAddress, encodeFilePath, encodeJournalLength, encodeOpId, encodeTier, encodeValue, handleWire, inDomainHandle } from './carrier.mjs';
 import { admittedConstraintBatch, admittedListenerBatch, constraintAddress, decodeBaseState, decodeJournalOp, decodeSegments, decodeValue, encodeConfig, spellConstraintAddress } from './frame.mjs';
 // ⟶ `addressSpelling`'s import is DELETED 2026-11-01 with its last two readers (`B-6`'s and `B-4`'s messages,
@@ -2195,7 +2195,12 @@ function constructStore(cfg, fileGuardSlot) {
   // survives; and **the mirror holds N rows `{key, handle}` when ONE handle arrives at N addresses** (`(iv)`,
   // verbatim) — which is why this loop calls the verb once per ELEMENT, an element carrying ONE address
   // (`(v)`: *"a `listeners[]` element carries ONE `address` and not a set"*).
-  if (isPlainObjectValue(cfg) && isAdmittedArray(cfg.listeners) && arrayClass(cfg.listeners) !== 'class') {
+  // **⟶ AND THE GATE IS THE CARRIER PREDICATE, NOT THE DATA ONE — `AN-52`, 2026-12-03 (`D-167`).** `cfg` is a
+  // carrier: on the WASM arm `isPlainObjectValue` asks the `structuredClone` probe, which throws for every `cfg`
+  // carrying a listener function, so that predicate skipped this walk whole and the adopted listeners were inert
+  // (`triggered` named the handle and the registry had no body). `isPlainObjectCarrier` is the question this gate
+  // is actually asking, exactly as `encodeConfig`'s own `cfg` gate asks it.
+  if (isPlainObjectCarrier(cfg) && isAdmittedArray(cfg.listeners) && arrayClass(cfg.listeners) !== 'class') {
     // **⟶ AND THE SET IS ACCUMULATED PER HANDLE BEFORE THE VERB IS CALLED, WHICH IS WHAT MAKES THE BOOT
     // PRODUCE THE STATE THE RULING REQUIRES: *"the mirror holding N rows `{key, handle}` when one handle
     // arrives at N addresses"*** (`P: docs/pending.md · P-5`, the boot ruling's item (iv), verbatim;

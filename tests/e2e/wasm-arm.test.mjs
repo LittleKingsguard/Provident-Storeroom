@@ -427,6 +427,60 @@ test('CW-11 · D-206 / FR-1 and D-207 / AN-47 — the entry exposes `initSync`, 
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────
+// **`CW-12` · `AN-52` — A NON-EMPTY `cfg.listeners` IS ADOPTED AND ARMED ON THE WASM ARM**
+//
+// **THE DEFECT THIS CELL CLOSES, AT ITS OWN MECHANISM.** The construction's arming walk re-tested the caller's
+// `cfg` with `isPlainObjectValue`, the DATA predicate. On this arm that predicate is the `structuredClone` probe
+// (`class-instrument.mjs`, `D-156`), and a `cfg` carrying a listener function is not cloneable — so the test
+// answered `false`, the walk was skipped whole, and every `cfg.listeners` handle stood in the Rust home with no
+// body in the package's registry. A write therefore named the handle in `triggered` and delivered nothing.
+// **THE GATE IS THE CARRIER QUESTION (`D-167`), and `isPlainObjectCarrier` is the predicate the `cfg` gate takes**
+// (`frame.mjs`'s `encodeConfig` already does); this cell drives both delivery instants the walk feeds.
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────
+test('CW-12 · AN-52 — a non-empty `cfg.listeners` is armed on the wasm arm: a post-construction write delivers to the adopted body, and a creation-time repair that creates the watched address delivers at the creation', async () => {
+  const { glue, storeCreate } = await arm();
+
+  // ── (a) THE ADOPTED BODY FIRES ON THE NEXT WRITE, AND THE HANDLE IS IN THE REGISTRY. ────────────────────
+  const watched = [];
+  const store = storeCreate(glue, {
+    journalLength: 8,
+    listeners: [{ address: ['zones'], handle: 'h', listener: (address) => { watched.push(address); } }],
+  });
+  const written = store.write(['zones'], 'mem', 40);
+  assert.deepEqual(written.triggered, [{ handle: 'h', address: ['zones'] }],
+    'the store-side home adopted the entry, so the write names the handle in its triggered set: '
+    + JSON.stringify(written.triggered));
+  assert.deepEqual(watched, [['zones']],
+    'and the adopted listener is ARMED: the write delivered its own watched address to the body — **THE '
+    + 'DEFECT ANSWERED `[]` HERE**, because the construction walk never reached `register` on this arm');
+  const rearmed = attempt(() => store.register('h', () => {}));
+  assert.equal(rearmed.ok, true,
+    'and the handle names a package registry entry after construction, which is the fact the defect removed: '
+    + String(rearmed.ok ? 'it registered' : rearmed.caught?.message));
+
+  // ── (b) THE CREATION'S OWN DELIVERY — THE ADOPTED SET ∩ THE ADDRESSES THAT RESOLVE. ─────────────────────
+  // The repair creates the watched address, so the creation's delivery is what fires the body; a build that
+  // skips the arming walk leaves the store's repair standing and the listener silent (`PIN-6` (i); `PIN-2`).
+  const atCreation = [];
+  const created = storeCreate(glue, {
+    journalLength: 8,
+    listeners: [{ address: ['gate'], handle: 'created', listener: (address) => { atCreation.push(address); } }],
+    constraints: [{
+      address: ['gate'],
+      id: 'gate',
+      constraint: (context) => (context.value !== undefined
+        ? true
+        : { message: '`["gate"]` must exist', repair: (record) => ({ ok: true, op: record.write(['gate'], 'mem', 1).op }) }),
+    }],
+  });
+  assert.equal(created.read(['gate'], 'mem'), 1,
+    'the construction repair ran, so the watched address resolves in the returned instance');
+  assert.deepEqual(atCreation, [['gate']],
+    'and the creation delivered to the adopted body ONCE, after the repair — **THE DEFECT ANSWERED `[]` HERE '
+    + 'TOO**, because `deliverAtTheCreation` found no function in the registry');
+});
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────
 // **`D-156` · THE CROSSING IS A DEEP CLONE IN BOTH DIRECTIONS, AND A `Proxy` IS REFUSED WITH NO TRAP RUN**
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────
 test('CW-7 · D-156 — a value crosses by value both ways, and a `Proxy` is refused before a single trap runs', async () => {
