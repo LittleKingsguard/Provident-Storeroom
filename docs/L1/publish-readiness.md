@@ -508,7 +508,7 @@ the post-construction write’s delivery and a creation-time repair’s delivery
 | **the installed battery** | **`EXIT 0`** — `14 PASS` · `1 LAYER-LIMIT` · `0 FAIL`; `provident-storeroom-2.2.1.tgz` |
 | **`publish.sh --figures`** | **`ok`** — three shipped documents, three version lines, all `2.2.1` |
 | **`publish.sh --cut-claims`** | **`ok`** — accepted 84, **refused 0**, **stale 0** |
-| **`publish.sh --check`** | **NOT RUN TO COMPLETION** — the preflight’s first gate refuses a HEAD that differs from `origin/main`; this tree carries the fix and the prep commits locally. Once they are pushed, the clean-tree preflight is the next act |
+| **`publish.sh --check`** | **`EXIT 0`** — every leg green; the expected tag warning is *"tag(s) above do not match the manifest version `2.2.1`"*, because `v2.2.1` is the architect’s tag and is not cut |
 
 **WHAT SHIPS.** **Seven artefacts at `2.2.1`**, with the wasm job beside the matrix and the main package last. **`RELEASE-NOTES.md` §2.2.1** declares the
 patch, the carrier-predicate correction, both delivery instants and the fifteen version sites; the guide’s existing `cfg.listeners[]` clauses are now true on
@@ -517,5 +517,5 @@ both arms with no guide byte moving, and both landings are byte-identical to the
 **WHAT DOES NOT MOVE**: the Node arm’s delivery · every runtime member, shape, device, refusal and record answer · the instance’s fifteen own members ·
 the module’s one value-level name · the store’s `triggered` pairs · the wasm export set · and the `cfg.listeners` element shape.
 
-**THE ONE ACT LEFT IS THE ARCHITECT’S PUSH, PREFLIGHT AND TAG.** **No tag is cut, no artefact is published, packed, installed or attested by this pass**,
-and the cut-state is not a document’s to state (`D-57`).
+**THE ONE ACT LEFT IS THE ARCHITECT’S TAG.** **No tag is cut, no artefact is published, packed, installed or attested by this pass**, and the cut-state is
+not a document’s to state (`D-57`).
