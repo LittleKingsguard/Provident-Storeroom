@@ -9844,3 +9844,28 @@ all-synchronous arm (`0`) · the public members added (`0`) · the tags cut (`0`
 
 **TERMS: the version (`2.2.0`) · the version sites (`15`) · the typed members added (`11`) · the runtime bytes moved (`0`) · the declared type names added (`0`) ·
 the tags cut (`0`) · the artefacts published (`0`).**
+
+---
+
+### `D-210` — `AN-52` IS A PATCH AT `2.2.1`: THE CONSTRUCTION'S ADOPTED LISTENERS ARE ARMED ON THE WASM ARM
+
+**DATE:** 2026-12-03. **BRANCH:** `main`. **SOURCE:** the downstream handoff `strata/records/an52-wasm-arm-construction-listeners-handoff-2026-12-03.md`
+(`AN-52`), read with `D-156`'s instrument split and `D-167`'s carrier predicate. **STATUS:** `ACTIVE`.
+
+1. **THE FINDING IS REAL, AND IT IS WIDER THAN “NO DELIVERY AFTER CONSTRUCTION.”** On the WebAssembly arm a `cfg.listeners` entry was adopted by the
+   Rust store but **never entered the package's own registry**: the construction's arming walk was skipped, so a later write returned the handle in
+   `triggered` and invoked nothing, and the creation's own delivery was silent for the same reason. **The store side was correct throughout.**
+2. **THE CAUSE IS A CARRIER GATE ASKING THE DATA PREDICATE.** `src/entry/instance.mjs` re-tested `cfg` with `isPlainObjectValue`, which on this arm is
+   the `structuredClone` probe; a `cfg` carrying a listener function cannot be cloned, so the predicate answered `false` and the walk never ran. **The
+   handoff's suspected arming-order defect in the glue does not exist**: `wasm.rs`'s `listen` and `register` are unmoved and work.
+3. **THE FIX IS `D-167`'S OWN SPLIT AT ITS MISSED SITE.** The gate now takes `isPlainObjectCarrier(cfg)`, exactly as `encodeConfig`'s `cfg` gate already
+   does. **One predicate and one import move; no store verb, status, record, member, export or glue entry moves.** The Node arm's answer is byte-identical,
+   because its two predicates are the same function.
+4. **THE CELLS.** `CW-12` constructs with a non-empty `cfg.listeners`, asserts the write's `triggered` pair **and** the invocation, then drives a
+   creation-time repair that creates the watched address and asserts the creation's delivery. **The wasm cells read `11` / `11`; the full `npm test` reads
+   `1404` / `1404`; `cargo test` reads `690` passed / `0` failed; `npm run typecheck` is `0`.**
+5. **THE CLASS IS A PATCH — `2.2.1` — BECAUSE THE DECLARED BEHAVIOUR IS RESTORED AND NO MEMBER IS ADDED, REMOVED OR NARROWED.** **Fifteen version sites
+   move together**; the artefact is stamped from the manifest, so `version()` answers `2.2.1`. **No tag is cut and no artefact is published by this pass.**
+
+**TERMS: the version (`2.2.1`) · the version sites (`15`) · the declared members added (`0`) · the store or glue bytes moved (`0`) · the shared JS gates
+corrected (`1`) · the wasm cells (`11`) · the tags cut (`0`) · the artefacts published (`0`).**

@@ -16,7 +16,7 @@ claims to be installable.**
 
 **⟶ AND THE CUT-STATE IS DROPPED FROM THIS FILE, 2026-10-28 — `D-57`, THE ARCHITECT VERBATIM: *"Drop the cut-state."*** `RCA-8(g)` ANNOTATE-BESIDE: **the title line and every dated paragraph of this file stand BYTE-FOR-BYTE as the reading of their own date, THIS clause is the one that reads them, and not one byte is deleted.** **THE REASON IS STRUCTURAL AND IT WAS MEASURED THREE TIMES: A SHIPPED DOCUMENT IS SEALED BEFORE THE TAG THAT MAKES ITS CUT-STATE TRUE**, so every release packed before its tag ships a document denying itself, and a guard running in that release's own preflight can only ever confirm *"not cut"* — `1.2.0` shipped *"NOT CUT"*, `1.3.0` shipped *"`v1.3.0` DOES NOT EXIST"*, and this file's own head was stale within minutes of the tag that falsified it. **SO EVERY SENTENCE BELOW THAT CLAIMS WHETHER SOME VERSION IS OR IS NOT CUT — *"PREPARED — NOT CUT"*, *"no `v1.3.0`"*, *"nothing in this section is cut"*, *"the release is not cut"*, *"what is installed today is still `1.1.0`"*, and each reading printed beside them — IS READ THROUGH THIS CLAUSE: the cut-state is not a document's to state.** **WHAT SURVIVES IS THE ONE FIGURE A SHIPPED DOCUMENT CAN BE RIGHT ABOUT, AND IT IS GENERATED FROM THE MANIFEST AND ASSERTED BY THE PREFLIGHT:**
 
-PUBLISH-NOTES-VERSION-LINE: THE VERSION THIS CHANGE LIST DESCRIBES IS `2.2.0`.
+PUBLISH-NOTES-VERSION-LINE: THE VERSION THIS CHANGE LIST DESCRIBES IS `2.2.1`.
 
 **AND THE TAG SET SURVIVES AS A RECORD OF RELEASES — PAST TENSE, A LIST OF WHAT HAS BEEN CUT, NEVER A CLAIM ABOUT THE CURRENT ONE** (the record stands in `§1.4.0` below — the section this file's head called `§main` until it was re-cut to name the version it prepares, 2026-10-28 — beside the section for the tree this file describes). (`D-57`; `DEF-AC` (b) — `scripts/publish.sh --figures` generates that line from `bindings/js/package.json`'s `version` and refuses on any disagreement, in this file, in `bindings/js/README.md` and in the shipped guide: three documents, three version lines, one generator, one assertion.)
 
@@ -52,6 +52,34 @@ RELEASE-NOTES.md`.**
 `version`, its FIVE exact `optionalDependencies` pins, and the FIVE `platforms/*/package.json` versions. **The
 artefact is stamped from the manifest by `bindings/js/build.rs`, so `version()` answers `1.1.0`** and that is
 the value to assert against, not the crate's own `Cargo.toml` version.
+
+---
+
+## §2.2.1 · a PATCH — the construction's adopted listeners are armed on the WebAssembly arm: `cfg.listeners` delivers at the creation and on every later write, exactly as it does on Node
+
+**THE VERSION IS `2.2.1` AND ITS CLASS IS A PATCH — `D-210`, answering `AN-52`, the downstream handoff of 2026-12-03.** **THE ARTEFACTS ARE THE
+SEVEN MANIFESTS AT ONE VERSION; THE CODE CHANGE IS IN THE SHARED JS BODY, THE STORE AND THE WASM GLUE ARE UNMOVED, AND NO DECLARED SURFACE MOVES.**
+
+**THE DEFECT.** The construction's listener-arming walk re-tested the caller's `cfg` with `isPlainObjectValue`, the **data** predicate. On the
+WebAssembly arm that predicate is the `structuredClone` probe (`D-156`), and a `cfg` carrying a listener function cannot be cloned — so the test answered
+`false`, the arming walk was skipped whole, and every `cfg.listeners` handle stood in the store's Rust home with **no body in the package's registry**.
+**A later write therefore named the handle in `triggered` and delivered nothing; the creation's own delivery was silent for the same reason.**
+
+1. **THE GATE IS THE CARRIER QUESTION — `D-167`'s SPLIT, APPLIED AT ITS MISSED SITE.** `isPlainObjectCarrier(cfg)` replaces `isPlainObjectValue(cfg)` in
+   `src/entry/instance.mjs`'s construction gate, and the import is added. **`encodeConfig`'s `cfg` gate already asks the carrier predicate; this walk was the
+   one carrier gate still asking the data one.** On the Node arm the two predicates answer identically, so **nothing moves there**.
+2. **THE ADOPTED LIST IS THE ONE STEP 2 ALREADY VALIDATED.** No second walk of `cfg.listeners` is added, no function is copied across the Rust boundary,
+   and `wasm.rs`'s `listen` and `register` entries are untouched. **The package still arms the substance** (`PIN-8`).
+3. **BOTH DELIVERY INSTANTS MOVE TOGETHER.** A post-construction write now invokes the adopted body with its watched address, and a creation whose
+   constraint repair creates a watched address now delivers at the creation — the two observables the skip removed.
+4. **THE CELL IS `CW-12`** (`tests/e2e/wasm-arm.test.mjs`): it constructs with a non-empty `cfg.listeners`, asserts the write's `triggered` pair **and** the
+   invocation, then drives a creation-time repair and asserts the creation's delivery. **The wasm cells read `11` / `11`; `npm test` reads `1404` / `1404`;
+   `cargo test` reads `690` passed / `0` failed.**
+
+**WHAT DOES NOT MOVE**: the Node arm's delivery · the instance's fifteen own members · every status, record and receipt shape · the module's one
+value-level name · the store's `triggered` pairs · the wasm export set · and the `cfg.listeners` element shape (`{ address, handle, listener }`).
+**THE VERSION IS `2.2.1` AT FIFTEEN SITES, MOVING TOGETHER**; the artefact is stamped from the manifest, so `version()` answers `2.2.1`. **AND THIS
+RELEASE DESCRIBES `2.2.1` AND CLAIMS NO TAG** (`D-57`).
 
 ---
 

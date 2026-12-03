@@ -482,3 +482,40 @@ members through a cast.
 
 **THE ONE ACT LEFT IS THE ARCHITECT’S TAG.** **No tag is cut, no artefact is published, packed, installed or attested by this pass**, and the cut-state is not a
 document’s to state (`D-57`).
+
+---
+
+## §18 · The ledger as it stands, `2026-12-03` — `2.2.1` is prepared, and the wasm arm’s adopted listeners are armed
+
+**THE CLASS IS A PATCH — `2.2.1` — AND ITS SOURCE IS `AN-52`, THE DOWNSTREAM WASM-LISTENERS HANDOFF OF 2026-12-03.** **A non-empty `cfg.listeners` was
+adopted by the Rust store but never entered the package’s own registry on the WebAssembly arm: the construction’s arming walk was gated by
+`isPlainObjectValue`, the data predicate, which on that arm is the `structuredClone` probe. A `cfg` carrying a listener function is not cloneable, so the
+gate answered `false` and the walk was skipped whole. A later write named the handle in `triggered` and delivered nothing; the creation’s own delivery was
+silent for the same reason.**
+
+**`D-210` moves the gate to `isPlainObjectCarrier(cfg)` — the predicate `encodeConfig`’s own `cfg` gate already takes — and adds `CW-12`, which asserts
+the post-construction write’s delivery and a creation-time repair’s delivery. The store, the wasm glue, every status and every declared member are unmoved.**
+
+| the leg | the reading |
+|---|---|
+| `npm test` | **`1404` / `1404` / `0`**, **`0` skipped** |
+| `npm run typecheck` | **`0`** |
+| `cargo test` | **`690` passed / `0` failed** |
+| `npm run build` | **`0`**; the Node artefact re-stamped **`2.2.1`** |
+| `node scripts/build-wasm-package.mjs` | **`exit 0`**; the wasm package staged at **`2.2.1`** |
+| **the WASM arm’s cells** | **`11` / `11`** — `CW-12` is the new cell |
+| **`npm run greens`** | **`CHAIN COMPLETE — 11 discovered runner(s), every one exit 0`** (live `103` / `103`) |
+| **the installed battery** | **`EXIT 0`** — `14 PASS` · `1 LAYER-LIMIT` · `0 FAIL`; `provident-storeroom-2.2.1.tgz` |
+| **`publish.sh --figures`** | **`ok`** — three shipped documents, three version lines, all `2.2.1` |
+| **`publish.sh --cut-claims`** | **`ok`** — accepted 84, **refused 0**, **stale 0** |
+| **`publish.sh --check`** | **NOT RUN TO COMPLETION** — the preflight’s first gate refuses a HEAD that differs from `origin/main`; this tree carries the fix and the prep commits locally. Once they are pushed, the clean-tree preflight is the next act |
+
+**WHAT SHIPS.** **Seven artefacts at `2.2.1`**, with the wasm job beside the matrix and the main package last. **`RELEASE-NOTES.md` §2.2.1** declares the
+patch, the carrier-predicate correction, both delivery instants and the fifteen version sites; the guide’s existing `cfg.listeners[]` clauses are now true on
+both arms with no guide byte moving, and both landings are byte-identical to their authored homes.
+
+**WHAT DOES NOT MOVE**: the Node arm’s delivery · every runtime member, shape, device, refusal and record answer · the instance’s fifteen own members ·
+the module’s one value-level name · the store’s `triggered` pairs · the wasm export set · and the `cfg.listeners` element shape.
+
+**THE ONE ACT LEFT IS THE ARCHITECT’S PUSH, PREFLIGHT AND TAG.** **No tag is cut, no artefact is published, packed, installed or attested by this pass**,
+and the cut-state is not a document’s to state (`D-57`).
